@@ -66,6 +66,10 @@ afsluttende slash redirectes også til formen uden slash.
   `sddefault`, så nye afsnit ikke ender med den pixelerede `hqdefault` fra feedet.
   Hvis YouTubes Atom-feed fejler, læses de seneste offentlige uploads automatisk
   fra kanalens videoside uden API-nøgle, hvorefter samme matching og lagring bruges.
+- **Forsidens topliste** matcher kanalens offentlige popularitetsliste med
+  podcastafsnittene via YouTube-video-id og viser de fire med flest samlede
+  visninger. Tallene caches i seks timer. Ved fejl bruges den seneste cache
+  eller det medfølgende øjebliksbillede i `data/youtube-popular-views.json`.
 - Hver side har **JSON-LD schema.org**: `PodcastSeries` på forsiden,
   `PodcastEpisode` + `AudioObject` + betinget `VideoObject` + `BreadcrumbList`
   på episode-sider, og `ProfilePage` + `Person` på værtsprofilerne.

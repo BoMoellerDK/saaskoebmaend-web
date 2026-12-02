@@ -106,6 +106,19 @@ $home = request_path('/');
 check($home['status'] === 200, 'Forsiden svarer ikke 200');
 check($expected_episode_count >= 72, 'RSS-snapshot indeholder færre end 72 episoder');
 check(substr_count($home['body'], 'class="episode-card-v2"') === $expected_episode_count, 'Forsiden indeholder ikke alle RSS-episoder');
+$popular_snapshot = json_decode((string)file_get_contents(dirname(__DIR__) . '/data/youtube-popular-views.json'), true);
+$expected_popular = [];
+foreach ($expected_episodes as $number => $episode) {
+    $video_id = $seed_episodes[$number]['id'] ?? '';
+    if (!empty($popular_snapshot[$video_id])) $expected_popular[$number] = $popular_snapshot[$video_id];
+}
+arsort($expected_popular, SORT_NUMERIC);
+preg_match_all('/class="popular-card" href="\/episode\/(\d+)-/', $home['body'], $popular_matches);
+$expected_popular_views = array_slice(array_values($expected_popular), 0, 4);
+$actual_popular_views = array_map(function ($number) use ($expected_popular) {
+    return $expected_popular[$number] ?? 0;
+}, $popular_matches[1]);
+check(count($actual_popular_views) === 4 && $actual_popular_views === $expected_popular_views, 'Forsiden viser ikke de fire matchede afsnit med flest visninger fra det gemte YouTube-øjebliksbillede');
 check(strpos($home['body'], 'id="episode-search"') !== false, 'Søgning mangler');
 check(strpos($home['body'], '/assets/site-v2.js?v=1') !== false, 'JavaScript mangler');
 check(strpos($home['body'], '</html>') !== false, 'HTML-outputtet er afkortet, sandsynligvis pga. en PHP-fatal');

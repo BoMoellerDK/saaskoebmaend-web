@@ -58,6 +58,7 @@ SAASKOBMAEND_YOUTUBE_RUNTIME_FILE="$runtime_file" php tests/release.php
 SAASKOBMAEND_RSS_URL="file://$fixture_root/synthetic-rss.xml" \
 SAASKOBMAEND_RSS_SNAPSHOT_FILE="$synthetic_rss_snapshot_file" \
 SAASKOBMAEND_YOUTUBE_FEED_URL="file://$fixture_root/synthetic-youtube.xml" \
+SAASKOBMAEND_YOUTUBE_PAGE_URL='file:///dev/null' \
 SAASKOBMAEND_YOUTUBE_RUNTIME_FILE="$synthetic_runtime_file" \
 SAASKOBMAEND_CACHE_NAMESPACE="synthetic-test-$$" \
 php -S 127.0.0.1:8878 -t public_html tests/router.php >"$synthetic_server_log" 2>&1 &
