@@ -526,9 +526,10 @@ function youtube_initial_data_from_html($html) {
     return null;
 }
 
-function youtube_views_from_text($text) {
+function youtube_views_from_text($text, $is_view_count = false) {
     $text = strtolower(str_replace(["\xc2\xa0", ' '], ['', ''], trim((string)$text)));
-    if (!preg_match('/([0-9][0-9.,]*)\s*([kmb]?)views?/', $text, $match)) return 0;
+    $pattern = $is_view_count ? '/^([0-9][0-9.,]*)([kmb]?)(?:views?)?$/' : '/([0-9][0-9.,]*)([kmb]?)views?/';
+    if (!preg_match($pattern, $text, $match)) return 0;
     $number = $match[1];
     $suffix = $match[2];
     if ($suffix !== '') {
@@ -583,7 +584,10 @@ function youtube_video_from_page_lockup($lockup) {
     foreach ($rows as $row) {
         foreach (($row['metadataParts'] ?? []) as $part) {
             $text = youtube_text_value($part['text'] ?? []);
-            if ($views === 0) $views = youtube_views_from_text($text);
+            if ($views === 0) {
+                $is_view_count = ($part['leadingIcon']['name'] ?? '') === 'PLAY_ARROW_OUTLINED';
+                $views = youtube_views_from_text($text, $is_view_count);
+            }
             if ($published_ts === null) $published_ts = youtube_relative_timestamp($text);
         }
     }
@@ -599,7 +603,10 @@ function youtube_video_from_page_lockup($lockup) {
 }
 
 function youtube_videos_from_page_html($html) {
-    $data = youtube_initial_data_from_html($html);
+    return youtube_videos_from_page_data(youtube_initial_data_from_html($html));
+}
+
+function youtube_videos_from_page_data($data) {
     if (!is_array($data)) return [];
     $videos = [];
     $walk = function ($value) use (&$walk, &$videos) {
@@ -618,8 +625,8 @@ function youtube_videos_from_page_html($html) {
     return array_values($videos);
 }
 
-function fetch_youtube_page_cached($page_url, $ttl = 900) {
-    if (!$page_url) return [];
+function fetch_youtube_page_html_cached($page_url, $ttl = 900) {
+    if (!$page_url) return false;
     $cache_namespace = (string)getenv('SAASKOBMAEND_CACHE_NAMESPACE');
     $cache_file = sys_get_temp_dir() . '/saaskobmaend_youtube_page_' . md5($page_url . '|' . $cache_namespace) . '.html';
     $html = false;
@@ -643,7 +650,73 @@ function fetch_youtube_page_cached($page_url, $ttl = 900) {
             $html = @file_get_contents($cache_file);
         }
     }
-    return $html === false ? [] : youtube_videos_from_page_html($html);
+    return $html;
+}
+
+function fetch_youtube_popular_views($page_url, $ttl = 21600) {
+    $cache_namespace = (string)getenv('SAASKOBMAEND_CACHE_NAMESPACE');
+    $cache_file = sys_get_temp_dir() . '/saaskobmaend_youtube_popular_' . md5($page_url . '|' . $cache_namespace) . '.json';
+    $cached = is_file($cache_file) ? json_decode((string)@file_get_contents($cache_file), true) : null;
+    if (is_array($cached) && time() - (int)@filemtime($cache_file) < $ttl) return $cached;
+    $previous = $cached ?: json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/youtube-popular-views.json'), true);
+    if (!is_array($previous)) $previous = [];
+
+    // Ét request opdaterer cachen, mens samtidige besøg får sidst kendte tal.
+    $lock = @fopen($cache_file . '.lock', 'c');
+    if ($lock === false) return $previous;
+    try {
+        if (!flock($lock, LOCK_EX | LOCK_NB)) return $previous;
+        clearstatcache(true, $cache_file);
+        $refreshed = is_file($cache_file) && time() - (int)@filemtime($cache_file) < $ttl
+            ? json_decode((string)@file_get_contents($cache_file), true)
+            : null;
+        if (is_array($refreshed)) return $refreshed;
+
+        $views = fetch_youtube_popular_views_from_page($page_url, $ttl);
+        // Behold sidste kendte topliste, hvis svaret har for få visningstal.
+        $views = count($views) >= 4 ? $views : $previous;
+        save_atomic_file($cache_file, json_encode($views));
+        return $views;
+    } finally {
+        fclose($lock);
+    }
+}
+
+function fetch_youtube_popular_views_from_page($page_url, $ttl) {
+    // Genbrug fortsættelsestokenet bag kanalens offentlige Popular-knap.
+    $html = fetch_youtube_page_html_cached($page_url, $ttl);
+    $data = youtube_initial_data_from_html($html);
+    $token = null;
+    foreach (($data['contents']['twoColumnBrowseResultsRenderer']['tabs'] ?? []) as $tab) {
+        $header = $tab['tabRenderer']['content']['richGridRenderer']['header'] ?? [];
+        foreach (($header['chipBarViewModel']['chips'] ?? []) as $item) {
+            $chip = $item['chipViewModel'] ?? [];
+            if (($chip['text'] ?? '') !== 'Popular') continue;
+            $token = $chip['tapCommand']['innertubeCommand']['continuationCommand']['token'] ?? null;
+            break 2;
+        }
+    }
+
+    if (!is_string($token) || $token === '' || !preg_match('/"INNERTUBE_CLIENT_VERSION"\s*:\s*"([\d.]+)"/', (string)$html, $version)) {
+        return [];
+    }
+    $body = json_encode([
+        'context' => ['client' => ['clientName' => 'WEB', 'clientVersion' => $version[1], 'hl' => 'en', 'gl' => 'US']],
+        'continuation' => $token,
+    ]);
+    $context = stream_context_create(['http' => [
+        'method' => 'POST',
+        'header' => "Content-Type: application/json\r\n",
+        'content' => $body,
+        'timeout' => 4,
+        'follow_location' => 0,
+    ]]);
+    $response = @file_get_contents('https://www.youtube.com/youtubei/v1/browse', false, $context);
+    $views = [];
+    foreach (youtube_videos_from_page_data(json_decode((string)$response, true)) as $video) {
+        if ($video['views'] > 0) $views[$video['id']] = $video['views'];
+    }
+    return $views;
 }
 
 // YouTubes offentlige Atom-feed er førstevalg og kræver ingen API-nøgle. Hvis
@@ -735,7 +808,7 @@ function fetch_youtube_cached($feed_url, $ttl = 900, $catalog_files = [], $page_
     }
 
     if ($feed_fetch_failed && $page_url) {
-        foreach (fetch_youtube_page_cached($page_url, $ttl) as $page_video) {
+        foreach (youtube_videos_from_page_html(fetch_youtube_page_html_cached($page_url, $ttl)) as $page_video) {
             $video_id = $page_video['id'];
             if (!isset($videos_by_id[$video_id])) {
                 $videos_by_id[$video_id] = $page_video;
@@ -745,8 +818,8 @@ function fetch_youtube_cached($feed_url, $ttl = 900, $catalog_files = [], $page_
             // en eventuelt kurateret thumbnail fra kataloget.
             $existing_video = $videos_by_id[$video_id];
             $merged_video = array_merge($existing_video, $page_video);
-            foreach (['date_iso', 'published_iso'] as $date_key) {
-                if (empty($page_video[$date_key])) $merged_video[$date_key] = $existing_video[$date_key] ?? '';
+            foreach (['date_iso', 'published_iso', 'views'] as $key) {
+                if (empty($page_video[$key])) $merged_video[$key] = $existing_video[$key] ?? $page_video[$key];
             }
             if (!empty($existing_video['thumbnail'])) $merged_video['thumbnail'] = $existing_video['thumbnail'];
             $videos_by_id[$video_id] = $merged_video;
@@ -975,14 +1048,6 @@ if (!$youtube_disabled) {
     save_youtube_episode_catalog($youtube_catalog_runtime, $youtube_channel_id, $youtube_runtime_only_catalog);
 }
 
-$popular_episodes = array_values(array_filter($episodes, function ($ep) {
-    return !empty($ep['youtube_id']) && (int)$ep['youtube_views'] > 0;
-}));
-usort($popular_episodes, function ($a, $b) {
-    return (int)$b['youtube_views'] <=> (int)$a['youtube_views'];
-});
-$popular_episodes = array_slice($popular_episodes, 0, 4);
-
 $topic_order = ['AI', 'Salg', 'Vækst', 'Exit', 'Produkt', 'Iværksætteri', 'SaaS'];
 $topic_counts = [];
 foreach ($episodes as $ep) {
@@ -1101,7 +1166,17 @@ if (preg_match('#^/llms\.txt$#', $request_uri)) {
 $is_single = false; $requested_slug = null; $is_host = false; $host_profile = null; $is_404 = false;
 
 if ($path === '' || $path === '/') {
-    // forside
+    $popular_views = $youtube_disabled ? [] : fetch_youtube_popular_views($youtube_page_url);
+    $popular_episodes = [];
+    foreach ($episodes as $ep) {
+        if (empty($ep['youtube_id'])) continue;
+        $ep['youtube_views'] = $popular_views[$ep['youtube_id']] ?? $ep['youtube_views'];
+        if ($ep['youtube_views'] > 0) $popular_episodes[] = $ep;
+    }
+    usort($popular_episodes, function ($a, $b) {
+        return (int)$b['youtube_views'] <=> (int)$a['youtube_views'];
+    });
+    $popular_episodes = array_slice($popular_episodes, 0, 4);
 } elseif (preg_match('#^/e/(\d+)$#', $path, $m)) {
     // Kort del-link: /e/63 -> 301 til den fulde episode-URL
     $wanted = (int)$m[1];
@@ -1675,8 +1750,8 @@ if ($ld_graph) {
       <div class="section-header">
         <div>
           <div class="eyebrow">Seernes favoritter</div>
-          <h2 id="popular-title">Populært lige nu</h2>
-          <p>Baseret på offentlige visninger på YouTube.</p>
+          <h2 id="popular-title">Mest sete på YouTube</h2>
+          <p>Rangeret efter afsnittenes samlede visninger.</p>
         </div>
       </div>
       <div class="popular-grid">
