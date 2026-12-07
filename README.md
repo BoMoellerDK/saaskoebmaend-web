@@ -57,14 +57,14 @@ afsluttende slash redirectes også til formen uden slash.
   Deployment-workflowet forsøger desuden at opdatere snapshot-filen lige før
   upload og beholder den eksisterende version, hvis hentningen er ugyldig.
 - **YouTube-kataloget er permanent.** `data/youtube-catalog-seed.json` indeholder
-  et verificeret 72→72-match mellem alle nuværende RSS-episoder og deres
-  hovedvideoer. Otte klip/uddrag på kanalen er bevidst fravalgt. Nye episoder
+  verificerede matches mellem RSS-episoder og deres hovedvideoer. Shorts
+  i YouTubes Atom-feed fjernes fra både videokandidater og gemte matches. Nye episoder
   matches automatisk på permanent katalog, eksakt titel, episodenummer og til
   sidst dato ±2 dage kombineret med titellighed. Kun nye, ikke-seedede matches
   gemmes i `data/youtube-catalog-runtime.json`, som ikke overskrives ved deployment.
   Ved et nyt match tjekkes én gang, om YouTube har `maxresdefault` (1280×720) eller
   `sddefault`, så nye afsnit ikke ender med den pixelerede `hqdefault` fra feedet.
-  Hvis YouTubes Atom-feed fejler, læses de seneste offentlige uploads automatisk
+  Hvis YouTubes Atom-feed fejler eller kun indeholder Shorts, læses offentlige uploads automatisk
   fra kanalens videoside uden API-nøgle, hvorefter samme matching og lagring bruges.
 - **Forsidens topliste** matcher kanalens offentlige popularitetsliste med
   podcastafsnittene via YouTube-video-id og viser de fire med flest samlede

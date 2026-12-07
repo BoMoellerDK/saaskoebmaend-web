@@ -549,8 +549,14 @@ function youtube_relative_timestamp($text) {
     return $timestamp === false ? null : $timestamp;
 }
 
+function youtube_is_shorts_url($url) {
+    return strpos((string)parse_url($url, PHP_URL_PATH), '/shorts/') === 0;
+}
+
 function youtube_video_from_page_renderer($renderer) {
     if (!is_array($renderer)) return null;
+    $endpoint = $renderer['navigationEndpoint'] ?? [];
+    if (isset($endpoint['reelWatchEndpoint']) || youtube_is_shorts_url($endpoint['commandMetadata']['webCommandMetadata']['url'] ?? '')) return null;
     $video_id = trim((string)($renderer['videoId'] ?? ''));
     if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $video_id)) return null;
     $title = youtube_text_value($renderer['title'] ?? []);
@@ -572,6 +578,7 @@ function youtube_video_from_page_renderer($renderer) {
 
 function youtube_video_from_page_lockup($lockup) {
     if (!is_array($lockup)) return null;
+    if (($lockup['contentType'] ?? 'LOCKUP_CONTENT_TYPE_VIDEO') !== 'LOCKUP_CONTENT_TYPE_VIDEO') return null;
     $video_id = trim((string)($lockup['contentId'] ?? ''));
     if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $video_id)) return null;
     $metadata = $lockup['metadata']['lockupMetadataViewModel'] ?? [];
@@ -720,20 +727,23 @@ function fetch_youtube_popular_views_from_page($page_url, $ttl) {
 }
 
 // YouTubes offentlige Atom-feed er førstevalg og kræver ingen API-nøgle. Hvis
-// feedet er utilgængeligt, læses de samme offentlige uploads fra kanalens
-// videoside. Det permanente katalog gør, at et fundet match aldrig glemmes.
+// feedet er utilgængeligt eller kun indeholder Shorts, læses offentlige uploads
+// fra kanalens videoside. Kendte Shorts kan også fjernes fra ældre matches.
 function fetch_youtube_cached($feed_url, $ttl = 900, $catalog_files = [], $page_url = null) {
     $cache_namespace = (string)getenv('SAASKOBMAEND_CACHE_NAMESPACE');
     $cache_key = md5($feed_url . '|' . $cache_namespace);
     $cache_file = sys_get_temp_dir() . '/saaskobmaend_youtube_' . $cache_key . '.xml';
-    $history_file = sys_get_temp_dir() . '/saaskobmaend_youtube_history_' . $cache_key . '.json';
+    // Den tidligere historik blev gemt uden at skelne mellem videoer og Shorts.
+    $history_file = sys_get_temp_dir() . '/saaskobmaend_youtube_video_history_' . $cache_key . '.json';
     $xml = false;
     $feed_fetch_failed = false;
+    $feed_has_videos = false;
+    $short_ids = [];
     $videos_by_id = [];
 
     $episode_catalog = load_youtube_episode_catalog($catalog_files);
 
-    // Migrér også den tidligere temp-historik, hvis den findes.
+    // Genbrug tidligere fundne videoer, når de er faldet ud af Atom-feedet.
     if (is_file($history_file)) {
         $stored = json_decode((string)@file_get_contents($history_file), true);
         if (is_array($stored)) {
@@ -773,7 +783,14 @@ function fetch_youtube_cached($feed_url, $ttl = 900, $catalog_files = [], $page_
             $yt = $entry->children('http://www.youtube.com/xml/schemas/2015');
             $media = $entry->children('http://search.yahoo.com/mrss/');
             $video_id = trim((string)$yt->videoId);
-            if ($video_id === '') continue;
+            if (!preg_match('/^[A-Za-z0-9_-]{11}$/', $video_id)) continue;
+            foreach ($entry->link as $link) {
+                if (youtube_is_shorts_url((string)$link['href'])) {
+                    $short_ids[$video_id] = true;
+                    continue 2;
+                }
+            }
+            $feed_has_videos = true;
             $published_ts = strtotime((string)$entry->published);
             $views = 0;
             if (isset($media->group->community->statistics)) {
@@ -807,7 +824,7 @@ function fetch_youtube_cached($feed_url, $ttl = 900, $catalog_files = [], $page_
         $feed_fetch_failed = true;
     }
 
-    if ($feed_fetch_failed && $page_url) {
+    if (($feed_fetch_failed || !$feed_has_videos) && $page_url) {
         foreach (youtube_videos_from_page_html(fetch_youtube_page_html_cached($page_url, $ttl)) as $page_video) {
             $video_id = $page_video['id'];
             if (!isset($videos_by_id[$video_id])) {
@@ -824,6 +841,10 @@ function fetch_youtube_cached($feed_url, $ttl = 900, $catalog_files = [], $page_
             if (!empty($existing_video['thumbnail'])) $merged_video['thumbnail'] = $existing_video['thumbnail'];
             $videos_by_id[$video_id] = $merged_video;
         }
+    }
+    $videos_by_id = array_diff_key($videos_by_id, $short_ids);
+    foreach ($episode_catalog as $episode_number => $video) {
+        if (isset($short_ids[$video['id']])) unset($episode_catalog[$episode_number]);
     }
     $videos = array_values($videos_by_id);
     usort($videos, function ($a, $b) {

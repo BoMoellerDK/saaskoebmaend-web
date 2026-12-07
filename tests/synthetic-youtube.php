@@ -9,6 +9,7 @@ $expected_thumbnail = getenv('SAASKOBMAEND_EXPECTED_THUMBNAIL') ?: 'maxresdefaul
 $expected_thumbnail_size = $expected_thumbnail === 'maxresdefault' ? ['1280', '720'] : ['480', '360'];
 $expected_views_raw = getenv('SAASKOBMAEND_EXPECTED_YOUTUBE_VIEWS');
 $expected_views = $expected_views_raw === false ? null : (int)$expected_views_raw;
+$previous_short_id = getenv('SAASKOBMAEND_PREVIOUS_SHORT_ID');
 $checks = 0;
 $failures = [];
 
@@ -44,10 +45,21 @@ function synthetic_meta($html, $property) {
     return $nodes->length ? $nodes->item(0)->nodeValue : '';
 }
 
+if ($previous_short_id && $runtime_file) {
+    file_put_contents($runtime_file, json_encode(['episodes' => [
+        73 => [
+            'id' => $previous_short_id,
+            'title' => 'Episode 73: Automatiseret testepisode om video',
+            'match' => 'exact-title',
+        ],
+    ]]));
+}
+
 $home = synthetic_request('/');
 synthetic_check($home['status'] === 200, 'Den syntetiske forside svarer ikke 200');
 synthetic_check(substr_count($home['body'], 'class="episode-card-v2"') === 2, 'Den syntetiske RSS-fixture giver ikke to episoder');
 synthetic_check(strpos($home['body'], 'data-video-id="' . $expected_video_id . '"') !== false, 'Episode 73 blev ikke matchet med ' . $youtube_source);
+synthetic_check(strpos($home['body'], 'ShortClip73') === false, 'Forsiden viser en Short i stedet for episode 73');
 
 $episode_73_path = '';
 if (preg_match('#href="(/episode/73-[^"]+)"#', $home['body'], $match)) $episode_73_path = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');

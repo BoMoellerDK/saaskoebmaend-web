@@ -4,10 +4,19 @@
       xmlns:media="http://search.yahoo.com/mrss/">
   <title>SaaS Købmænd – syntetisk test</title>
   <entry>
+    <id>yt:video:ShortClip73</id>
+    <yt:videoId>ShortClip73</yt:videoId>
+    <yt:channelId>UCEPkljgNMsbW3lNYZ-j6VHw</yt:channelId>
+    <title>Episode 73: Automatiseret testepisode om video</title>
+    <link rel="alternate" href="https://www.youtube.com/shorts/ShortClip73"/>
+    <published>2026-08-10T05:30:00+00:00</published>
+  </entry>
+  <entry>
     <id>yt:video:AbCdEfGhI_1</id>
     <yt:videoId>AbCdEfGhI_1</yt:videoId>
     <yt:channelId>UCEPkljgNMsbW3lNYZ-j6VHw</yt:channelId>
     <title>Episode 73: Automatiseret testepisode om video</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=AbCdEfGhI_1"/>
     <published>2026-08-10T05:00:00+00:00</published>
     <updated>2026-08-10T05:00:00+00:00</updated>
     <media:group>
