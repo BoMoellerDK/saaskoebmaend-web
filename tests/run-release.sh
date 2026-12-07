@@ -68,6 +68,7 @@ wait_for_server 'http://127.0.0.1:8878/' "$synthetic_server_log"
 
 SAASKOBMAEND_TEST_BASE_URL='http://127.0.0.1:8878' \
 SAASKOBMAEND_YOUTUBE_RUNTIME_FILE="$synthetic_runtime_file" \
+SAASKOBMAEND_PREVIOUS_SHORT_ID='ShortClip73' \
 php tests/synthetic-youtube.php
 
 SAASKOBMAEND_RSS_URL="file://$fixture_root/synthetic-rss.xml" \
