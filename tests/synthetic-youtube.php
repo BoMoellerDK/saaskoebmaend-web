@@ -9,7 +9,7 @@ $expected_thumbnail = getenv('SAASKOBMAEND_EXPECTED_THUMBNAIL') ?: 'maxresdefaul
 $expected_thumbnail_size = $expected_thumbnail === 'maxresdefault' ? ['1280', '720'] : ['480', '360'];
 $expected_views_raw = getenv('SAASKOBMAEND_EXPECTED_YOUTUBE_VIEWS');
 $expected_views = $expected_views_raw === false ? null : (int)$expected_views_raw;
-$previous_short_id = getenv('SAASKOBMAEND_PREVIOUS_SHORT_ID');
+$previous_clip_id = getenv('SAASKOBMAEND_PREVIOUS_CLIP_ID');
 $checks = 0;
 $failures = [];
 
@@ -45,11 +45,11 @@ function synthetic_meta($html, $property) {
     return $nodes->length ? $nodes->item(0)->nodeValue : '';
 }
 
-if ($previous_short_id && $runtime_file) {
+if ($previous_clip_id && $runtime_file) {
     file_put_contents($runtime_file, json_encode(['episodes' => [
-        73 => [
-            'id' => $previous_short_id,
-            'title' => 'Episode 73: Automatiseret testepisode om video',
+        92 => [
+            'id' => $previous_clip_id,
+            'title' => 'Episode 92: Automatiseret testepisode om video',
             'match' => 'exact-title',
         ],
     ]]));
@@ -58,19 +58,26 @@ if ($previous_short_id && $runtime_file) {
 $home = synthetic_request('/');
 synthetic_check($home['status'] === 200, 'Den syntetiske forside svarer ikke 200');
 synthetic_check(substr_count($home['body'], 'class="episode-card-v2"') === 2, 'Den syntetiske RSS-fixture giver ikke to episoder');
-synthetic_check(strpos($home['body'], 'data-video-id="' . $expected_video_id . '"') !== false, 'Episode 73 blev ikke matchet med ' . $youtube_source);
-synthetic_check(strpos($home['body'], 'ShortClip73') === false, 'Forsiden viser en Short i stedet for episode 73');
+synthetic_check(strpos($home['body'], 'data-video-id="' . $expected_video_id . '"') !== false, 'Episode 92 blev ikke matchet med ' . $youtube_source);
+synthetic_check(strpos($home['body'], 'ShortClip92') === false, 'Forsiden viser en Short i stedet for episode 92');
+synthetic_check(strpos($home['body'], 'WatchClip92') === false, 'Forsiden viser et almindeligt YouTube-klip i stedet for episode 92');
+synthetic_check(strpos($home['body'], 'UnknownDur1') === false, 'Forsiden viser en video med ukendt varighed');
 
-$episode_73_path = '';
-if (preg_match('#href="(/episode/73-[^"]+)"#', $home['body'], $match)) $episode_73_path = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-synthetic_check($episode_73_path !== '', 'Episode 73 mangler en episodeside');
+$episode_92_path = '';
+if (preg_match('#href="(/episode/92-[^"]+)"#', $home['body'], $match)) $episode_92_path = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+synthetic_check($episode_92_path !== '', 'Episode 92 mangler en episodeside');
 
-$episode_73 = synthetic_request($episode_73_path);
-synthetic_check($episode_73['status'] === 200, 'Episode 73 svarer ikke 200');
-synthetic_check(synthetic_meta($episode_73['body'], 'og:title') === 'Episode 73: Automatiseret testepisode om video – SaaS Købmænd', 'Episode 73 har forkert OG-titel');
-synthetic_check(synthetic_meta($episode_73['body'], 'og:image') === 'https://i.ytimg.com/vi/' . $expected_video_id . '/' . $expected_thumbnail . '.jpg', 'Episode 73 bruger ikke ' . $expected_thumbnail . '-thumbnailen fra ' . $youtube_source);
-synthetic_check(synthetic_meta($episode_73['body'], 'og:image:width') === $expected_thumbnail_size[0] && synthetic_meta($episode_73['body'], 'og:image:height') === $expected_thumbnail_size[1], 'Episode 73 har forkerte OG-dimensioner');
-synthetic_check(strpos($episode_73['body'], 'VideoObject') !== false, 'Episode 73 mangler VideoObject-schema');
+$episode_92 = synthetic_request($episode_92_path);
+synthetic_check($episode_92['status'] === 200, 'Episode 92 svarer ikke 200');
+synthetic_check(synthetic_meta($episode_92['body'], 'og:title') === 'Episode 92: Automatiseret testepisode om video – SaaS Købmænd', 'Episode 92 har forkert OG-titel');
+synthetic_check(synthetic_meta($episode_92['body'], 'og:image') === 'https://i.ytimg.com/vi/' . $expected_video_id . '/' . $expected_thumbnail . '.jpg', 'Episode 92 bruger ikke ' . $expected_thumbnail . '-thumbnailen fra ' . $youtube_source);
+synthetic_check(synthetic_meta($episode_92['body'], 'og:image:width') === $expected_thumbnail_size[0] && synthetic_meta($episode_92['body'], 'og:image:height') === $expected_thumbnail_size[1], 'Episode 92 har forkerte OG-dimensioner');
+synthetic_check(strpos($episode_92['body'], 'VideoObject') !== false, 'Episode 92 mangler VideoObject-schema');
+synthetic_check(strpos($episode_92['body'], '"duration": "PT30M1S"') !== false, 'VideoObject bruger ikke videoens egen varighed');
+synthetic_check(strpos($episode_92['body'], '<iframe src="https://www.youtube-nocookie.com/embed/' . $expected_video_id . '"') !== false, 'Episodesiden mangler videoafspilleren i sin HTML');
+synthetic_check(strpos($episode_92['body'], 'href="https://www.youtube.com/watch?v=' . $expected_video_id . '"') !== false, 'YouTube-linket fører ikke til episoden');
+synthetic_check(strpos($episode_92['body'], 'href="https://podcasts.apple.com/dk/podcast/id1810152143?i=1000000000092"') !== false, 'Apple-linket fører ikke til episoden');
+synthetic_check(strpos($episode_92['body'], 'href="https://podcasters.spotify.com/pod/show/saas-koebmaend/episodes/test-episode-92"') !== false, 'Spotify-linket fører ikke til episoden i RSS');
 
 $episode_72_path = '';
 if (preg_match('#href="(/episode/72-[^"]+)"#', $home['body'], $match)) $episode_72_path = html_entity_decode($match[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -84,10 +91,11 @@ synthetic_check($runtime_file && is_file($runtime_file), 'Det syntetiske runtime
 $runtime_before = $runtime_file && is_file($runtime_file) ? file_get_contents($runtime_file) : '';
 $runtime_payload = json_decode($runtime_before, true);
 $runtime_episodes = is_array($runtime_payload) && isset($runtime_payload['episodes']) ? $runtime_payload['episodes'] : [];
-synthetic_check(array_keys($runtime_episodes) === [73], 'Runtime-kataloget indeholder andet end den nye episode 73');
-synthetic_check(($runtime_episodes[73]['id'] ?? '') === $expected_video_id, 'Runtime-kataloget gemte forkert video for episode 73');
-synthetic_check(($runtime_episodes[73]['thumbnail'] ?? '') === 'https://i.ytimg.com/vi/' . $expected_video_id . '/' . $expected_thumbnail . '.jpg', 'Runtime-kataloget gemte forkert thumbnail for episode 73');
-if ($expected_views !== null) synthetic_check(($runtime_episodes[73]['views'] ?? 0) === $expected_views, 'Runtime-kataloget gemte forkert visningstal fra ' . $youtube_source);
+synthetic_check(array_keys($runtime_episodes) === [92], 'Runtime-kataloget indeholder andet end den nye episode 92');
+synthetic_check(($runtime_episodes[92]['id'] ?? '') === $expected_video_id, 'Runtime-kataloget gemte forkert video for episode 92');
+synthetic_check(($runtime_episodes[92]['duration_seconds'] ?? 0) === 1801, 'Runtime-kataloget gemte ikke den målte videovarighed');
+synthetic_check(($runtime_episodes[92]['thumbnail'] ?? '') === 'https://i.ytimg.com/vi/' . $expected_video_id . '/' . $expected_thumbnail . '.jpg', 'Runtime-kataloget gemte forkert thumbnail for episode 92');
+if ($expected_views !== null) synthetic_check(($runtime_episodes[92]['views'] ?? 0) === $expected_views, 'Runtime-kataloget gemte forkert visningstal fra ' . $youtube_source);
 
 usleep(1100000);
 synthetic_request('/');

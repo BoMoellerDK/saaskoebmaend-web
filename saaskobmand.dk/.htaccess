@@ -1,2 +1,5 @@
-RewriteEngine on
-RewriteRule (.*) https://saaskøbmænd.dk/ [R=301,L]
+RewriteEngine On
+
+RewriteRule ^(spotify|apple|youtube)/?$ https://saaskoebmaend.dk/$1 [R=301,L]
+RewriteCond %{THE_REQUEST} "^\S+\s+(/[^?\s]*)"
+RewriteRule ^ https://xn--saaskbmnd-m3a9q.dk%1 [R=301,L,NE]

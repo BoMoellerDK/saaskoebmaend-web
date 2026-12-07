@@ -115,6 +115,12 @@ function extract_episode_number_from_title($title) {
     if (preg_match('/(?:^|\s)(?:episode|ep|#)\s*(\d+)\b/i', $title, $m)) return (int)$m[1];
     return null;
 }
+function parse_clock_duration($text) {
+    if (!preg_match('/^\d+(?::[0-5]\d){1,2}$/D', $text)) return null;
+    $seconds = 0;
+    foreach (explode(':', $text) as $part) $seconds = $seconds * 60 + (int)$part;
+    return $seconds;
+}
 function parse_duration_seconds($item) {
     $itunes = $item->children('itunes', true);
     if (!empty($itunes->duration)) {
@@ -222,13 +228,15 @@ function normalize_match_title($title) {
     $title = preg_replace('/\bsaas\s+koebmaend\s*(?:(?:episode|ep)\s*)?#?\s*\d+\b/', ' ', $title);
     return trim(preg_replace('/[^a-z0-9]+/', ' ', $title));
 }
+const YOUTUBE_EPISODE_NUMBER_PATTERN = '/(?:\b(?:episode|ep\.?)\s*#?\s*|\bsaas\s+k(?:ø|oe)b(?:mænd|maend)\s+#)(\d+)\b/iu';
 function extract_youtube_episode_number($title) {
-    if (preg_match('/(?:#|\bepisode\s+|\bep\.?\s*)(\d+)\b/iu', (string)$title, $m)) return (int)$m[1];
+    if (preg_match(YOUTUBE_EPISODE_NUMBER_PATTERN, (string)$title, $m)) return (int)$m[1];
     return null;
 }
 function youtube_title_similarity($episode_title, $video_title) {
-    $a = normalize_match_title($episode_title);
-    $b = normalize_match_title($video_title);
+    // Episodenummeret er et separat signal og skal ikke forbedre titelscoren.
+    $a = normalize_match_title(preg_replace(YOUTUBE_EPISODE_NUMBER_PATTERN, ' ', $episode_title));
+    $b = normalize_match_title(preg_replace(YOUTUBE_EPISODE_NUMBER_PATTERN, ' ', $video_title));
     if ($a === '' || $b === '') return 0.0;
     if ($a === $b) return 1.0;
 
@@ -262,12 +270,12 @@ function episode_topics($title, $content) {
 }
 // Ren tekst-teaser fra (evt. HTML-)indhold: fjern tags, fold whitespace, klip til længde
 function teaser($html, $limit, $ellipsis = true) {
-    $text = strip_tags((string)$html);
+    $text = strip_tags(preg_replace('#</?(?:p|br|div|li|h[1-6])\b[^>]*>#i', ' ', (string)$html));
     // Afkod entiteter (&quot; &amp; …) til ren tekst – ellers lækker de i llms.txt
     // og dobbelt-encodes (&amp;quot;) når output senere køres gennem htmlspecialchars.
     $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-    $text = trim(preg_replace('/\s+/', ' ', $text));
-    if (mb_strlen($text, 'UTF-8') <= $limit) return $text;
+    $text = trim(preg_replace('/\s+/u', ' ', $text));
+    if ($limit === null || mb_strlen($text, 'UTF-8') <= $limit) return $text;
     return mb_substr($text, 0, $limit, 'UTF-8') . ($ellipsis ? '…' : '');
 }
 // ISO 8601-varighed (fx "PT1H2M3S") til schema.org timeRequired
@@ -369,6 +377,42 @@ function save_atomic_file($path, $contents) {
     return true;
 }
 
+function apple_episode_id($guid) {
+    if ($guid === '') return null;
+    $podcast_id = '1810152143';
+    $lookup_url = getenv('SAASKOBMAEND_APPLE_LOOKUP_URL')
+        ?: 'https://itunes.apple.com/lookup?id=' . $podcast_id . '&entity=podcastEpisode&limit=200&country=dk';
+    $cache_file = sys_get_temp_dir() . '/saaskobmaend_apple_' . md5($lookup_url . '|' . getenv('SAASKOBMAEND_CACHE_NAMESPACE')) . '.json';
+    $cached = json_decode((string)@file_get_contents($cache_file), true);
+    $ids = $cached['episodes'] ?? [];
+    if (isset($ids[$guid]) || time() - ($cached['checked_at'] ?? 0) < 900) return $ids[$guid] ?? null;
+
+    $context = stream_context_create(['http' => ['timeout' => 3]]);
+    $catalog = json_decode((string)@file_get_contents($lookup_url, false, $context), true);
+    foreach (($catalog['results'] ?? []) as $episode) {
+        if ((string)($episode['collectionId'] ?? '') !== $podcast_id || empty($episode['episodeGuid'])) continue;
+        $id = (string)($episode['trackId'] ?? '');
+        if (ctype_digit($id)) $ids[$episode['episodeGuid']] = $id;
+    }
+    save_atomic_file($cache_file, json_encode(['checked_at' => time(), 'episodes' => $ids]));
+    return $ids[$guid] ?? null;
+}
+
+function episode_platform_links($episode) {
+    $catalog = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/podcast-platform-episodes.json'), true);
+    $saved = $catalog[$episode['guid']] ?? [];
+    $platform_links = [];
+    $apple_id = $saved['apple'] ?? apple_episode_id($episode['guid']);
+    if ($apple_id) $platform_links['Apple Podcasts'] = 'https://podcasts.apple.com/dk/podcast/id1810152143?i=' . $apple_id;
+    if (!empty($saved['spotify'])) {
+        $platform_links['Spotify'] = 'https://open.spotify.com/episode/' . $saved['spotify'];
+    } elseif (preg_match('#^https://(?:podcasters\.spotify\.com/pod/show|creators\.spotify\.com/pod/profile)/saas-koebmaend/episodes/[^/]+$#D', $episode['rss_link'])) {
+        $platform_links['Spotify'] = $episode['rss_link'];
+    }
+    if ($episode['youtube_id']) $platform_links['YouTube'] = 'https://www.youtube.com/watch?v=' . $episode['youtube_id'];
+    return $platform_links;
+}
+
 // Tjek oftere omkring mandagens udgivelse. Dansk tid følger automatisk
 // sommer-/vintertid og er uafhængig af webserverens standardtidszone.
 function rss_cache_ttl($now = null) {
@@ -434,47 +478,72 @@ function fetch_rss_cached($rss_url, $ttl = 900, $fallback_file = null) {
 // Indlæs permanente episode→video-matches. Seed-filen deployes med sitet;
 // runtime-filen opdateres af PHP og overlever servergenstart uden at blive
 // overskrevet af senere deployments.
-function load_youtube_episode_catalog($catalog_files) {
+function read_youtube_catalog($catalog_file) {
+    $payload = json_decode((string)@file_get_contents($catalog_file), true);
+    return is_array($payload['episodes'] ?? null) ? $payload : ['episodes' => []];
+}
+
+function normalize_youtube_episode_catalog($entries) {
     $episodes = [];
-    foreach ($catalog_files as $catalog_file) {
-        if (!$catalog_file || !is_file($catalog_file)) continue;
-        $catalog = json_decode((string)@file_get_contents($catalog_file), true);
-        if (!is_array($catalog) || !isset($catalog['episodes']) || !is_array($catalog['episodes'])) continue;
-        foreach ($catalog['episodes'] as $episode_number => $video) {
-            $episode_number = (int)$episode_number;
-            if ($episode_number < 1 || !is_array($video) || empty($video['id']) || !preg_match('/^[A-Za-z0-9_-]{11}$/', $video['id'])) continue;
-            $video['title'] = (string)($video['title'] ?? '');
-            $video['title_key'] = normalize_match_title($video['title']);
-            $video['thumbnail'] = (string)($video['thumbnail'] ?? ('https://i.ytimg.com/vi/' . rawurlencode($video['id']) . '/maxresdefault.jpg'));
-            $video['date_iso'] = (string)($video['date_iso'] ?? '');
-            $video['published_iso'] = (string)($video['published_iso'] ?? '');
-            $video['views'] = (int)($video['views'] ?? 0);
-            $episodes[$episode_number] = $video;
-        }
+    foreach ($entries as $episode_number => $video) {
+        $episode_number = (int)$episode_number;
+        if ($episode_number < 1 || !is_array($video) || empty($video['id']) || !preg_match('/^[A-Za-z0-9_-]{11}$/', $video['id'])) continue;
+        $video['title'] = (string)($video['title'] ?? '');
+        $video['title_key'] = normalize_match_title($video['title']);
+        $video['thumbnail'] = (string)($video['thumbnail'] ?? ('https://i.ytimg.com/vi/' . rawurlencode($video['id']) . '/maxresdefault.jpg'));
+        $video['date_iso'] = (string)($video['date_iso'] ?? '');
+        $video['published_iso'] = (string)($video['published_iso'] ?? '');
+        $video['views'] = (int)($video['views'] ?? 0);
+        $episodes[$episode_number] = $video;
     }
     return $episodes;
 }
 
-function save_youtube_episode_catalog($catalog_file, $channel_id, $episodes) {
-    if (!$catalog_file) return false;
-    ksort($episodes, SORT_NUMERIC);
-    if (is_file($catalog_file)) {
-        $existing = json_decode((string)@file_get_contents($catalog_file), true);
-        $existing_episodes = is_array($existing) && isset($existing['episodes']) && is_array($existing['episodes'])
-            ? $existing['episodes']
-            : null;
-        if ($existing_episodes !== null) {
-            ksort($existing_episodes, SORT_NUMERIC);
-            if (($existing['channel_id'] ?? '') === $channel_id && $existing_episodes == $episodes) return true;
+function save_youtube_episode_catalog($catalog_file, $channel_id, $episodes, $original_episodes) {
+    $lock_file = sys_get_temp_dir() . '/saaskobmaend_youtube_catalog_' . md5($catalog_file) . '.lock';
+    $lock = @fopen($lock_file, 'c');
+    if ($lock === false) return false;
+    try {
+        if (!flock($lock, LOCK_EX)) return false;
+        $existing = read_youtube_catalog($catalog_file);
+        $current = $existing['episodes'];
+        // Et langsomt request må kun ændre poster, der stadig svarer til dets
+        // udgangspunkt. Bevar uafhængige og nyere writes fra andre requests.
+        $updates = [];
+        foreach (array_keys($episodes + $original_episodes) as $number) {
+            $original = $original_episodes[$number] ?? null;
+            $updated = $episodes[$number] ?? null;
+            if ($original == $updated || ($current[$number] ?? null) != $original) continue;
+            if ($updated === null) {
+                unset($current[$number]);
+            } elseif (($updated['match'] ?? '') === 'seed-metadata') {
+                $current[$number] = $updated;
+            } else {
+                $updates[$number] = $updated;
+            }
         }
+        $active_ids = [];
+        foreach ($current as $number => $video) {
+            if (isset($video['id']) && ($video['match'] ?? '') !== 'seed-metadata') $active_ids[$number] = $video['id'];
+        }
+        foreach ($updates as $number => $video) {
+            $owner = array_search($video['id'], $active_ids, true);
+            if ($owner !== false && $owner !== $number) continue;
+            $current[$number] = $video;
+            $active_ids[$number] = $video['id'];
+        }
+        if (($existing['channel_id'] ?? '') === $channel_id && $existing['episodes'] == $current) return true;
+        ksort($current, SORT_NUMERIC);
+        $payload = [
+            'channel_id' => $channel_id,
+            'updated_at' => date('c'),
+            'episodes' => $current,
+        ];
+        $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+        return $json !== false ? save_atomic_file($catalog_file, $json . "\n") : false;
+    } finally {
+        fclose($lock);
     }
-    $payload = [
-        'channel_id'  => $channel_id,
-        'updated_at'  => date('c'),
-        'episodes'    => $episodes,
-    ];
-    $json = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-    return $json !== false ? save_atomic_file($catalog_file, $json . "\n") : false;
 }
 
 function youtube_text_value($value) {
@@ -544,13 +613,21 @@ function youtube_relative_timestamp($text) {
     $text = strtolower(trim((string)$text));
     if ($text === 'today') return time();
     if ($text === 'yesterday') return strtotime('-1 day');
-    if (!preg_match('/(?:streamed|premiered)?\s*(\d+)\s+(minute|hour|day|week|month|year)s?\s+ago/', $text, $match)) return null;
-    $timestamp = strtotime('-' . (int)$match[1] . ' ' . $match[2]);
+    if (!preg_match('/(?:streamed|premiered)?\s*(\d+)\s+(minute|min|hour|hr|day|week|month|year)s?\s+ago/u', $text, $match)) return null;
+    $unit = ['min' => 'minute', 'hr' => 'hour'][$match[2]] ?? $match[2];
+    $timestamp = strtotime('-' . (int)$match[1] . ' ' . $unit);
     return $timestamp === false ? null : $timestamp;
 }
 
 function youtube_is_shorts_url($url) {
     return strpos((string)parse_url($url, PHP_URL_PATH), '/shorts/') === 0;
+}
+
+function youtube_duration_matches($video, $audio_seconds) {
+    $video_seconds = $video['duration_seconds'] ?? 0;
+    if ($audio_seconds <= 0 || $video_seconds <= 0) return false;
+    // Tillad fx forskellig intro/outro, men højst 4 % af lydsporet og højst 90 sekunder.
+    return abs($video_seconds - $audio_seconds) <= min(90, $audio_seconds * 0.04);
 }
 
 function youtube_video_from_page_renderer($renderer) {
@@ -573,6 +650,7 @@ function youtube_video_from_page_renderer($renderer) {
         'published_iso' => $published_ts ? gmdate('Y-m-d\T00:00:00\Z', $published_ts) : '',
         'thumbnail' => 'https://i.ytimg.com/vi/' . rawurlencode($video_id) . '/hqdefault.jpg',
         'views' => youtube_views_from_text(youtube_text_value($renderer['viewCountText'] ?? [])),
+        'duration_seconds' => parse_clock_duration(youtube_text_value($renderer['lengthText'] ?? [])),
     ];
 }
 
@@ -587,6 +665,13 @@ function youtube_video_from_page_lockup($lockup) {
 
     $views = 0;
     $published_ts = null;
+    $duration_seconds = null;
+    foreach (($lockup['contentImage']['thumbnailViewModel']['overlays'] ?? []) as $overlay) {
+        foreach (($overlay['thumbnailBottomOverlayViewModel']['badges'] ?? []) as $badge) {
+            $duration_seconds = parse_clock_duration($badge['thumbnailBadgeViewModel']['text'] ?? '');
+            if ($duration_seconds !== null) break 2;
+        }
+    }
     $rows = $metadata['metadata']['contentMetadataViewModel']['metadataRows'] ?? [];
     foreach ($rows as $row) {
         foreach (($row['metadataParts'] ?? []) as $part) {
@@ -595,7 +680,7 @@ function youtube_video_from_page_lockup($lockup) {
                 $is_view_count = ($part['leadingIcon']['name'] ?? '') === 'PLAY_ARROW_OUTLINED';
                 $views = youtube_views_from_text($text, $is_view_count);
             }
-            if ($published_ts === null) $published_ts = youtube_relative_timestamp($text);
+            if ($published_ts === null) $published_ts = youtube_relative_timestamp($part['accessibilityLabel'] ?? $text);
         }
     }
     return [
@@ -606,6 +691,7 @@ function youtube_video_from_page_lockup($lockup) {
         'published_iso' => $published_ts ? gmdate('Y-m-d\T00:00:00\Z', $published_ts) : '',
         'thumbnail' => 'https://i.ytimg.com/vi/' . rawurlencode($video_id) . '/hqdefault.jpg',
         'views' => $views,
+        'duration_seconds' => $duration_seconds,
     ];
 }
 
@@ -636,11 +722,32 @@ function fetch_youtube_page_html_cached($page_url, $ttl = 900) {
     if (!$page_url) return false;
     $cache_namespace = (string)getenv('SAASKOBMAEND_CACHE_NAMESPACE');
     $cache_file = sys_get_temp_dir() . '/saaskobmaend_youtube_page_' . md5($page_url . '|' . $cache_namespace) . '.html';
-    $html = false;
-    if (is_file($cache_file) && (time() - (int)@filemtime($cache_file) < $ttl)) {
-        $html = @file_get_contents($cache_file);
+    [$html] = fetch_youtube_resource_cached($page_url, $cache_file, $ttl, 'youtube_videos_from_page_html');
+    return $html;
+}
+
+function fetch_youtube_resource_cached($url, $cache_file, $ttl, $validate) {
+    $previous = @file_get_contents($cache_file);
+    if ($previous !== false && time() - (int)@filemtime($cache_file) < $ttl) return [$previous, true];
+
+    // Ét request opdaterer siden. Resten bruger den senest kendte version.
+    // Forsøg også kun én gang i minuttet, hvis YouTube svarer med fejl.
+    $lock = @fopen($cache_file . '.lock', 'c+');
+    if ($lock === false) return [$previous, false];
+    if (!flock($lock, LOCK_EX | LOCK_NB)) {
+        fclose($lock);
+        return [$previous, false];
     }
-    if ($html === false) {
+    try {
+        $last_attempt = (int)stream_get_contents($lock);
+        if (time() - $last_attempt < 60) {
+            clearstatcache(true, $cache_file);
+            return [@file_get_contents($cache_file), time() - (int)@filemtime($cache_file) < $ttl];
+        }
+        ftruncate($lock, 0);
+        rewind($lock);
+        fwrite($lock, (string)time());
+        fflush($lock);
         $ctx = stream_context_create([
             'http' => [
                 'timeout' => 8,
@@ -649,15 +756,15 @@ function fetch_youtube_page_html_cached($page_url, $ttl = 900) {
             ],
             'https' => ['timeout' => 8],
         ]);
-        $fresh = @file_get_contents($page_url, false, $ctx);
-        if ($fresh !== false && youtube_videos_from_page_html($fresh)) {
-            $html = $fresh;
-            @file_put_contents($cache_file, $fresh, LOCK_EX);
-        } elseif (is_file($cache_file)) {
-            $html = @file_get_contents($cache_file);
+        $fresh = @file_get_contents($url, false, $ctx);
+        if ($fresh !== false && $validate($fresh)) {
+            save_atomic_file($cache_file, $fresh);
+            return [$fresh, true];
         }
+    } finally {
+        fclose($lock);
     }
-    return $html;
+    return [$previous, false];
 }
 
 function fetch_youtube_popular_views($page_url, $ttl = 21600) {
@@ -726,22 +833,17 @@ function fetch_youtube_popular_views_from_page($page_url, $ttl) {
     return $views;
 }
 
-// YouTubes offentlige Atom-feed er førstevalg og kræver ingen API-nøgle. Hvis
-// feedet er utilgængeligt eller kun indeholder Shorts, læses offentlige uploads
-// fra kanalens videoside. Kendte Shorts kan også fjernes fra ældre matches.
-function fetch_youtube_cached($feed_url, $ttl = 900, $catalog_files = [], $page_url = null) {
+// Atom-feedet leverer præcise udgivelsesdatoer, mens videosiden leverer varigheder
+// og kan finde hele afsnit, der er skubbet ud af Atom-feedet af Shorts.
+function fetch_youtube_cached($feed_url, $ttl, $episode_catalog, $page_url, $needs_discovery) {
     $cache_namespace = (string)getenv('SAASKOBMAEND_CACHE_NAMESPACE');
     $cache_key = md5($feed_url . '|' . $cache_namespace);
     $cache_file = sys_get_temp_dir() . '/saaskobmaend_youtube_' . $cache_key . '.xml';
     // Den tidligere historik blev gemt uden at skelne mellem videoer og Shorts.
     $history_file = sys_get_temp_dir() . '/saaskobmaend_youtube_video_history_' . $cache_key . '.json';
-    $xml = false;
-    $feed_fetch_failed = false;
     $feed_has_videos = false;
     $short_ids = [];
     $videos_by_id = [];
-
-    $episode_catalog = load_youtube_episode_catalog($catalog_files);
 
     // Genbrug tidligere fundne videoer, når de er faldet ud af Atom-feedet.
     if (is_file($history_file)) {
@@ -758,25 +860,10 @@ function fetch_youtube_cached($feed_url, $ttl = 900, $catalog_files = [], $page_
     // en konkret video kræver sddefault frem for en ikke-eksisterende maxres.
     foreach ($episode_catalog as $video) $videos_by_id[$video['id']] = $video;
 
-    if (is_file($cache_file) && (time() - (int)@filemtime($cache_file) < $ttl)) {
-        $xml = @file_get_contents($cache_file);
-    }
-    if ($xml === false) {
-        $ctx = stream_context_create([
-            'http' => ['timeout' => 8, 'user_agent' => 'saaskobmaend-web/1.0'],
-            'https'=> ['timeout' => 8],
-        ]);
-        $fresh = @file_get_contents($feed_url, false, $ctx);
-        if ($fresh !== false) {
-            $xml = $fresh;
-            @file_put_contents($cache_file, $fresh, LOCK_EX);
-        } elseif (is_file($cache_file)) {
-            $feed_fetch_failed = true;
-            $xml = @file_get_contents($cache_file);
-        } else {
-            $feed_fetch_failed = true;
-        }
-    }
+    [$xml, $feed_fresh] = fetch_youtube_resource_cached($feed_url, $cache_file, $ttl, function ($content) {
+        $feed = @simplexml_load_string($content);
+        return $feed !== false && $feed->getName() === 'feed';
+    });
     $feed = $xml !== false ? @simplexml_load_string($xml) : false;
     if ($feed) {
         foreach ($feed->entry as $entry) {
@@ -812,33 +899,22 @@ function fetch_youtube_cached($feed_url, $ttl = 900, $catalog_files = [], $page_
                 'thumbnail' => $feed_thumbnail ?: ('https://i.ytimg.com/vi/' . rawurlencode($video_id) . '/hqdefault.jpg'),
                 'views' => $views,
             ];
-            foreach ($episode_catalog as $catalog_video) {
-                if ($catalog_video['id'] === $video_id && !empty($catalog_video['thumbnail'])) {
-                    $feed_video['thumbnail'] = $catalog_video['thumbnail'];
-                    break;
-                }
+            $previous = $videos_by_id[$video_id] ?? [];
+            foreach (['date_iso', 'published_iso', 'views'] as $field) {
+                if (empty($feed_video[$field]) && !empty($previous[$field])) $feed_video[$field] = $previous[$field];
             }
-            $videos_by_id[$video_id] = $feed_video;
+            $videos_by_id[$video_id] = $feed_video + $previous;
         }
-    } else {
-        $feed_fetch_failed = true;
     }
 
-    if (($feed_fetch_failed || !$feed_has_videos) && $page_url) {
+    if ($needs_discovery || !$feed_fresh || !$feed_has_videos) {
         foreach (youtube_videos_from_page_html(fetch_youtube_page_html_cached($page_url, $ttl)) as $page_video) {
             $video_id = $page_video['id'];
-            if (!isset($videos_by_id[$video_id])) {
-                $videos_by_id[$video_id] = $page_video;
-                continue;
-            }
-            // Opdatér titel/visninger fra siden, men bevar præcis Atom-dato og
-            // en eventuelt kurateret thumbnail fra kataloget.
-            $existing_video = $videos_by_id[$video_id];
-            $merged_video = array_merge($existing_video, $page_video);
+            $merged_video = ($videos_by_id[$video_id] ?? []) + $page_video;
             foreach (['date_iso', 'published_iso', 'views'] as $key) {
-                if (empty($page_video[$key])) $merged_video[$key] = $existing_video[$key] ?? $page_video[$key];
+                if (empty($merged_video[$key])) $merged_video[$key] = $page_video[$key];
             }
-            if (!empty($existing_video['thumbnail'])) $merged_video['thumbnail'] = $existing_video['thumbnail'];
+            if ($page_video['duration_seconds'] !== null) $merged_video['duration_seconds'] = $page_video['duration_seconds'];
             $videos_by_id[$video_id] = $merged_video;
         }
     }
@@ -893,27 +969,68 @@ if ($cover_image === '' && isset($rss->channel->image->url)) {
     $cover_image = (string)$rss->channel->image->url;
 }
 
+$request_uri = strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
+$path = rtrim($request_uri, '/');
+$refresh_youtube = $path === '' || preg_match('#^/episode/[a-z0-9-]+$#D', $path);
+
 // Det verificerede seed-katalog indeholder alle historiske episoder. Runtime-
 // kataloget husker nye matches; Atom-feedet beriger de seneste med dato/views.
 $youtube_disabled = getenv('SAASKOBMAEND_DISABLE_YOUTUBE') === '1';
 $youtube_catalog_seed = dirname(__DIR__) . '/data/youtube-catalog-seed.json';
 $youtube_catalog_runtime = getenv('SAASKOBMAEND_YOUTUBE_RUNTIME_FILE') ?: (dirname(__DIR__) . '/data/youtube-catalog-runtime.json');
-$youtube_seed_catalog = $youtube_disabled ? [] : load_youtube_episode_catalog([$youtube_catalog_seed]);
-$youtube_data = $youtube_disabled
-    ? ['videos' => [], 'episodes' => []]
-    // Runtime bidrager med nye matches, men seed indlæses sidst og er dermed
-    // autoritativt for alle kuraterede episodenumre.
-    : fetch_youtube_cached($youtube_feed_url, 900, [$youtube_catalog_runtime, $youtube_catalog_seed], $youtube_page_url);
+$youtube_seed_catalog = $youtube_disabled ? [] : normalize_youtube_episode_catalog(read_youtube_catalog($youtube_catalog_seed)['episodes']);
+
+$rss_items = iterator_to_array($rss->channel->item, false);
+$rss_episode_numbers = [];
+$rss_durations = [];
+foreach ($rss_items as $idx => $item) {
+    $item_itunes = $item->children('itunes', true);
+    $rss_episode_numbers[$idx] = (int)$item_itunes->episode
+        ?: extract_episode_number_from_title((string)$item->title)
+        ?: (count($rss_items) - $idx);
+    $rss_durations[$idx] = parse_duration_seconds($item);
+}
+
+$original_runtime = $youtube_disabled ? [] : read_youtube_catalog($youtube_catalog_runtime)['episodes'];
+$runtime_catalog = normalize_youtube_episode_catalog($original_runtime);
+$seed_metadata = [];
+foreach ($youtube_seed_catalog as $episode_number => &$video) {
+    $previous = $runtime_catalog[$episode_number] ?? [];
+    if (($previous['id'] ?? '') !== $video['id']) continue;
+    $seed_metadata[$episode_number] = [
+        'id' => $video['id'],
+        'match' => 'seed-metadata',
+    ];
+    foreach (['date_iso', 'published_iso', 'views'] as $field) {
+        if (empty($video[$field]) && !empty($previous[$field])) $video[$field] = $previous[$field];
+        $seed_metadata[$episode_number][$field] = $video[$field];
+    }
+    if (!$video['date_iso'] && !$video['published_iso'] && !$video['views']) unset($seed_metadata[$episode_number]);
+}
+unset($video);
+// Ældre automatisk gemte matches kan være klip. Det verificerede katalog
+// dækker den eksisterende serie, og automatiske matches kræver målt varighed.
+$runtime_catalog = array_filter($runtime_catalog, function ($video) {
+    return ($video['match'] ?? '') !== 'seed-metadata' && !empty($video['duration_seconds']);
+});
+foreach ($rss_episode_numbers as $idx => $episode_number) {
+    if (isset($runtime_catalog[$episode_number]) && $rss_durations[$idx] > 0
+        && !youtube_duration_matches($runtime_catalog[$episode_number], $rss_durations[$idx])) {
+        unset($runtime_catalog[$episode_number]);
+    }
+}
+$known_matches = $youtube_seed_catalog + $runtime_catalog;
+$youtube_data = !$youtube_disabled && $refresh_youtube
+    ? fetch_youtube_cached($youtube_feed_url, 900, $known_matches, $youtube_page_url, (bool)array_diff($rss_episode_numbers, array_keys($known_matches)))
+    : ['videos' => array_values($known_matches), 'episodes' => $known_matches];
 $youtube_videos = $youtube_data['videos'];
 $youtube_episode_catalog = $youtube_data['episodes'];
 $youtube_by_id = [];
 $youtube_by_title = [];
-$youtube_by_date = [];
 $youtube_by_episode_number = [];
 foreach ($youtube_videos as $video) {
     $youtube_by_id[$video['id']] = $video;
     $youtube_by_title[$video['title_key']][] = $video;
-    if ($video['date_iso'] !== '') $youtube_by_date[$video['date_iso']][] = $video;
     $video_episode_number = extract_youtube_episode_number($video['title']);
     if ($video_episode_number) $youtube_by_episode_number[$video_episode_number][] = $video;
 }
@@ -923,10 +1040,7 @@ foreach ($youtube_episode_catalog as $catalog_video) $reserved_youtube_ids[$cata
 // ===== Byg episodes =====
 $episodes = [];
 $slug_to_index = [];
-$idx = 0;
-$rss_item_count = count($rss->channel->item);
-
-foreach ($rss->channel->item as $item) {
+foreach ($rss_items as $idx => $item) {
     $title = (string)$item->title;
     $pub_ts = strtotime((string)$item->pubDate);
     $date_iso = $pub_ts ? date('Y-m-d', $pub_ts) : '';
@@ -938,36 +1052,41 @@ foreach ($rss->channel->item as $item) {
     $content_encoded = isset($content_ns->encoded) ? (string)$content_ns->encoded : '';
 
     $audio_url = get_audio_url_from_item($item);
-    $item_itunes = $item->children('itunes', true);
-    $ep_no = isset($item_itunes->episode) ? (int)$item_itunes->episode : null;
-    $ep_no = $ep_no ?: extract_episode_number_from_title($title);
-    $ep_no = $ep_no ?: ($rss_item_count - $idx);
+    $ep_no = $rss_episode_numbers[$idx];
 
-    $duration_seconds = parse_duration_seconds($item);
+    $duration_seconds = $rss_durations[$idx];
     $duration_label = format_duration($duration_seconds);
 
     $ep_image = get_episode_image_from_item($item, $cover_image);
     $youtube = null;
     $youtube_match_method = null;
     $title_key = normalize_match_title($title);
+    $episode_day = $date_iso === '' ? false : strtotime($date_iso . ' 12:00:00 UTC');
 
-    // 1) Et permanent match vinder altid og beriges med nyere feed-metadata.
+    // 1) Genbrug kataloget med opdaterede metadata, når varigheden stadig passer.
     if (isset($youtube_episode_catalog[$ep_no])) {
         $catalog_video = $youtube_episode_catalog[$ep_no];
-        $youtube = isset($youtube_by_id[$catalog_video['id']])
-            ? array_merge($catalog_video, $youtube_by_id[$catalog_video['id']])
-            : $catalog_video;
-        // Feedet må berige dato, titel og visninger, men aldrig overskrive en
-        // thumbnail, som bevidst er kurateret i seed/runtime-kataloget.
-        $youtube['thumbnail'] = $catalog_video['thumbnail'];
-        $youtube_match_method = $catalog_video['match'] ?? 'catalog';
+        $catalog_id = $catalog_video['id'];
+        $current_video = ($youtube_by_id[$catalog_id] ?? []) + $catalog_video;
+        if (isset($youtube_seed_catalog[$ep_no]) || $duration_seconds <= 0 || youtube_duration_matches($current_video, $duration_seconds)) {
+            $youtube = $current_video;
+            $youtube['thumbnail'] = $catalog_video['thumbnail'];
+            $youtube_match_method = $catalog_video['match'] ?? 'catalog';
+        } else {
+            unset($youtube_episode_catalog[$ep_no], $reserved_youtube_ids[$catalog_id]);
+        }
     }
+    $is_candidate = function ($video) use ($reserved_youtube_ids, $duration_seconds, $ep_no, $episode_day) {
+        if (!empty($reserved_youtube_ids[$video['id']]) || !youtube_duration_matches($video, $duration_seconds)) return false;
+        $video_day = $video['date_iso'] === '' ? false : strtotime($video['date_iso'] . ' 12:00:00 UTC');
+        if ($episode_day && $video_day && $video_day < $episode_day - 2 * 86400) return false;
+        $number = extract_youtube_episode_number($video['title']);
+        return $number === null || $number === $ep_no;
+    };
 
-    // 2) Eksakt normaliseret titel er sikkert, hvis videoen ikke allerede er låst.
+    // 2) Eksakt normaliseret titel blandt videoer af samme længde.
     if (!$youtube && isset($youtube_by_title[$title_key])) {
-        $exact_candidates = array_values(array_filter($youtube_by_title[$title_key], function ($video) use ($reserved_youtube_ids) {
-            return empty($reserved_youtube_ids[$video['id']]);
-        }));
+        $exact_candidates = array_values(array_filter($youtube_by_title[$title_key], $is_candidate));
         if (count($exact_candidates) === 1) {
             $youtube = $exact_candidates[0];
             $youtube_match_method = 'exact-title';
@@ -977,13 +1096,15 @@ foreach ($rss->channel->item as $item) {
     // 3) Episodenummer i YouTube-titlen. Ved flere klip vælges kun en tydelig
     // titelvinder; ellers lader vi kataloget være urørt frem for at gætte.
     if (!$youtube && isset($youtube_by_episode_number[$ep_no])) {
-        $number_candidates = array_values(array_filter($youtube_by_episode_number[$ep_no], function ($video) use ($reserved_youtube_ids) {
-            return empty($reserved_youtube_ids[$video['id']]);
-        }));
         $ranked = [];
-        foreach ($number_candidates as $candidate) $ranked[] = ['score' => youtube_title_similarity($title, $candidate['title']), 'video' => $candidate];
+        foreach ($youtube_by_episode_number[$ep_no] as $candidate) {
+            if (!$is_candidate($candidate)) continue;
+            $video_day = $candidate['date_iso'] === '' ? false : strtotime($candidate['date_iso'] . ' 12:00:00 UTC');
+            if ($episode_day && $video_day && abs($video_day - $episode_day) > 2 * 86400) continue;
+            $ranked[] = ['score' => youtube_title_similarity($title, $candidate['title']), 'video' => $candidate];
+        }
         usort($ranked, function ($a, $b) { return $b['score'] <=> $a['score']; });
-        if (count($ranked) === 1 || (!empty($ranked) && $ranked[0]['score'] >= 0.22 && ($ranked[0]['score'] - ($ranked[1]['score'] ?? 0)) >= 0.06)) {
+        if (!empty($ranked) && $ranked[0]['score'] >= 0.22 && ($ranked[0]['score'] - ($ranked[1]['score'] ?? 0)) >= 0.06) {
             $youtube = $ranked[0]['video'];
             $youtube_match_method = 'episode-number';
         }
@@ -991,19 +1112,20 @@ foreach ($rss->channel->item as $item) {
 
     // 4) Dato ±2 dage kombineret med titellighed. Dato alene må ikke vælge
     // mellem et hovedafsnit og flere klip udgivet samme dag.
-    if (!$youtube && $date_iso !== '') {
+    if (!$youtube && $episode_day) {
         $date_ranked = [];
-        $episode_day = strtotime($date_iso . ' 12:00:00 UTC');
         foreach ($youtube_videos as $candidate) {
-            if (!empty($reserved_youtube_ids[$candidate['id']]) || empty($candidate['date_iso'])) continue;
+            if (!$is_candidate($candidate) || empty($candidate['date_iso'])) continue;
             $video_day = strtotime($candidate['date_iso'] . ' 12:00:00 UTC');
             $days_apart = abs((int)round(($video_day - $episode_day) / 86400));
             if ($days_apart > 2) continue;
-            $score = youtube_title_similarity($title, $candidate['title']) + (2 - $days_apart) * 0.06;
+            $similarity = youtube_title_similarity($title, $candidate['title']);
+            if ($similarity < 0.20) continue;
+            $score = $similarity + (2 - $days_apart) * 0.06;
             $date_ranked[] = ['score' => $score, 'video' => $candidate];
         }
         usort($date_ranked, function ($a, $b) { return $b['score'] <=> $a['score']; });
-        if (!empty($date_ranked) && $date_ranked[0]['score'] >= 0.20 && (count($date_ranked) === 1 || ($date_ranked[0]['score'] - $date_ranked[1]['score']) >= 0.06)) {
+        if (!empty($date_ranked) && (count($date_ranked) === 1 || ($date_ranked[0]['score'] - $date_ranked[1]['score']) >= 0.06)) {
             $youtube = $date_ranked[0]['video'];
             $youtube_match_method = 'date-and-title';
         }
@@ -1011,7 +1133,7 @@ foreach ($rss->channel->item as $item) {
 
     if ($youtube) {
         // Seed-thumbnails er kurateret; kun automatisk fundne matches opgraderes.
-        if (!isset($youtube_seed_catalog[$ep_no])) {
+        if ($refresh_youtube && !isset($youtube_seed_catalog[$ep_no])) {
             $youtube['thumbnail'] = youtube_upgrade_thumbnail($youtube['id'], $youtube['thumbnail']);
         }
         $youtube['match'] = $youtube_match_method ?: 'catalog';
@@ -1036,6 +1158,8 @@ foreach ($rss->channel->item as $item) {
         'date_iso_full' => $date_iso_full,
         'content'     => $episode_content,
         'audio_url'   => $audio_url,
+        'guid'        => (string)$item->guid,
+        'rss_link'    => (string)$item->link,
         'ep_no'       => $ep_no,
         'duration_s'  => $duration_seconds,
         'duration'    => $duration_label,
@@ -1044,11 +1168,11 @@ foreach ($rss->channel->item as $item) {
         'youtube_thumbnail' => $youtube ? $youtube['thumbnail'] : null,
         'youtube_views' => $youtube ? $youtube['views'] : 0,
         'youtube_published' => $youtube ? $youtube['published_iso'] : null,
+        'youtube_duration_seconds' => $youtube['duration_seconds'] ?? null,
         'topics'      => episode_topics($title, $episode_content),
         'idx'         => $idx,
     ];
     $slug_to_index[$slug] = $idx;
-    $idx++;
 }
 $total = count($episodes);
 
@@ -1062,11 +1186,18 @@ unset($ep_ref);
 
 // Gem den samlede, berigede tabel. Hvis webhotellet er read-only, fortsætter
 // seed-kataloget og temp-cachen uændret med at virke.
-if (!$youtube_disabled) {
-    // Runtime-filen ejer kun automatisk fundne episoder. Seed-data gemmes ikke
-    // som kopier, så en bevidst sletning fra seed ikke kan genopstå fra runtime.
+if (!$youtube_disabled && $refresh_youtube) {
+    // Gem kun historiske metadata for seed-id'er, så et slettet seed-match
+    // ikke kan genopstå fra runtime.
+    foreach ($seed_metadata as $episode_number => &$metadata) {
+        $video = $youtube_episode_catalog[$episode_number] ?? [];
+        foreach (['date_iso', 'published_iso', 'views'] as $field) {
+            if (!empty($video[$field])) $metadata[$field] = $video[$field];
+        }
+    }
+    unset($metadata);
     $youtube_runtime_only_catalog = array_diff_key($youtube_episode_catalog, $youtube_seed_catalog);
-    save_youtube_episode_catalog($youtube_catalog_runtime, $youtube_channel_id, $youtube_runtime_only_catalog);
+    save_youtube_episode_catalog($youtube_catalog_runtime, $youtube_channel_id, $youtube_runtime_only_catalog + $seed_metadata, $original_runtime);
 }
 
 $topic_order = ['AI', 'Salg', 'Vækst', 'Exit', 'Produkt', 'Iværksætteri', 'SaaS'];
@@ -1081,8 +1212,6 @@ $all_topics = array_values(array_filter($topic_order, function ($topic) use ($to
 }));
 
 // ===== Routing =====
-$request_uri = strtok($_SERVER['REQUEST_URI'] ?? '/', '?');
-$path = rtrim($request_uri, '/');
 
 // Én kanonisk form pr. URL: gamle links med afsluttende slash flyttes permanent.
 if ($request_uri !== '/' && substr($request_uri, -1) === '/') {
@@ -1383,7 +1512,7 @@ if ($is_single && $single) {
             'description'  => $page_description,
             'thumbnailUrl' => $single['youtube_thumbnail'],
             'uploadDate'   => $single['youtube_published'] ?: ($single['date_iso_full'] ?: $single['date_iso']),
-            'duration'     => iso8601_duration($single['duration_s']),
+            'duration'     => iso8601_duration($single['youtube_duration_seconds']),
             'embedUrl'     => 'https://www.youtube-nocookie.com/embed/' . rawurlencode($single['youtube_id']),
             'url'          => 'https://www.youtube.com/watch?v=' . rawurlencode($single['youtube_id']),
             'inLanguage'   => 'da-DK',
@@ -1704,7 +1833,7 @@ if ($ld_graph) {
         }
     </style>
     <?php endif; ?>
-    <link rel="stylesheet" href="/assets/site-v2.css?v=3">
+    <link rel="stylesheet" href="/assets/site-v2.css?v=4">
     <?php if ($is_404): ?><link rel="stylesheet" href="/assets/not-found.css?v=2"><?php endif; ?>
 
 <!-- OctoReports Tracking -->
@@ -1815,7 +1944,7 @@ if ($ld_graph) {
         <?php foreach ($episodes as $ep): ?>
         <?php $thumb = $ep['youtube_thumbnail'] ?: ($ep['image'] ?: $cover_image); ?>
         <a class="episode-card-v2" href="<?= '/episode/' . htmlspecialchars($ep['slug']) ?>"
-           data-search="<?= htmlspecialchars(mb_strtolower(strip_tags($ep['title'] . ' ' . teaser($ep['content'], 500, false)), 'UTF-8')) ?>"
+           data-search="<?= htmlspecialchars($ep['title'] . ' ' . teaser($ep['content'], null)) ?>"
            data-topics="<?= htmlspecialchars(mb_strtolower(implode('|', $ep['topics']), 'UTF-8')) ?>">
           <div class="card-media">
             <?php if ($thumb): ?><img class="<?= empty($ep['youtube_thumbnail']) ? 'is-cover' : '' ?>" src="<?= htmlspecialchars($thumb) ?>"<?php if ($ep['youtube_id']): ?> srcset="<?= htmlspecialchars(youtube_thumbnail_srcset($ep['youtube_id'], $ep['youtube_thumbnail'])) ?>" sizes="(max-width: 650px) 126px, (max-width: 900px) calc(50vw - 30px), 370px"<?php endif; ?> loading="lazy" decoding="async" width="640" height="360" alt=""><?php endif; ?>
@@ -1848,10 +1977,9 @@ if ($ld_graph) {
 
       <?php if (!empty($single['youtube_id'])): ?>
       <div class="single-video">
-        <button class="video-facade" type="button" data-video-id="<?= htmlspecialchars($single['youtube_id']) ?>" data-video-title="<?= htmlspecialchars($single['title']) ?>" aria-label="Afspil <?= htmlspecialchars($single['title']) ?>">
-          <img src="<?= htmlspecialchars($single['youtube_thumbnail']) ?>" srcset="<?= htmlspecialchars(youtube_thumbnail_srcset($single['youtube_id'], $single['youtube_thumbnail'])) ?>" sizes="(max-width: 940px) calc(100vw - 32px), 892px" width="1280" height="720" fetchpriority="high" alt="">
-          <span class="play-button" aria-hidden="true">▶</span>
-        </button>
+        <iframe src="<?= htmlspecialchars('https://www.youtube-nocookie.com/embed/' . $single['youtube_id']) ?>"
+            title="<?= htmlspecialchars($single['title']) ?>" width="1280" height="720" loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
       </div>
       <?php elseif (!empty($single['image'])): ?>
       <div class="single-video"><div class="audio-visual"><img src="<?= htmlspecialchars($single['image']) ?>" width="600" height="600" alt="Cover for <?= htmlspecialchars($single['title']) ?>"><span class="audio-only-badge">♪ Denne episode er tilgængelig som lyd</span></div></div>
@@ -1860,9 +1988,10 @@ if ($ld_graph) {
       <div class="single-audio">
         <span class="single-audio-label">Lyt som podcast</span>
         <?php if (!empty($single['audio_url'])): ?><audio controls preload="none"><source src="<?= htmlspecialchars($single['audio_url']) ?>" type="audio/mpeg">Din browser understøtter ikke afspilning.</audio><?php endif; ?>
-        <nav class="platform-links" aria-label="Lyt på platforme">
-          <?php foreach ($platforms as $name => $url): ?><a class="pill" href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener"><?= htmlspecialchars(strtok($name, ' ')) ?></a><?php endforeach; ?>
-        </nav>
+        <?php $episode_platforms = episode_platform_links($single); ?>
+        <?php if ($episode_platforms): ?><nav class="platform-links" aria-label="Find episoden på andre platforme">
+          <?php foreach ($episode_platforms as $name => $url): ?><a class="pill" href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener"><?= htmlspecialchars($name) ?></a><?php endforeach; ?>
+        </nav><?php endif; ?>
       </div>
 
       <?php $share_link = rtrim($short_url, '/') . '/e/' . (int)$single['ep_no']; ?>
@@ -2257,7 +2386,7 @@ function copyShareLink(btn){
   }
 }
 </script>
-<script src="/assets/site-v2.js?v=1"></script>
+<script src="/assets/site-v2.js?v=2"></script>
 <?php if ($is_404): ?><script src="/assets/not-found.js?v=1"></script><?php endif; ?>
 </body>
 </html>

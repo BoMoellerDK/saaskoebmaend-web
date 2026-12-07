@@ -4,25 +4,37 @@
       xmlns:media="http://search.yahoo.com/mrss/">
   <title>SaaS Købmænd – syntetisk test</title>
   <entry>
-    <id>yt:video:ShortClip73</id>
-    <yt:videoId>ShortClip73</yt:videoId>
+    <id>yt:video:ShortClip92</id>
+    <yt:videoId>ShortClip92</yt:videoId>
     <yt:channelId>UCEPkljgNMsbW3lNYZ-j6VHw</yt:channelId>
-    <title>Episode 73: Automatiseret testepisode om video</title>
-    <link rel="alternate" href="https://www.youtube.com/shorts/ShortClip73"/>
-    <published>2026-08-10T05:30:00+00:00</published>
+    <title>Episode 92: Automatiseret testepisode om video</title>
+    <link rel="alternate" href="https://www.youtube.com/shorts/ShortClip92"/>
+    <published>2026-12-14T05:30:00+00:00</published>
+  </entry>
+  <entry>
+    <yt:videoId>WatchClip92</yt:videoId>
+    <title>Episode 92: Automatiseret testepisode om video</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=WatchClip92"/>
+    <published>2026-12-14T05:10:00+00:00</published>
+  </entry>
+  <entry>
+    <yt:videoId>UnknownDur1</yt:videoId>
+    <title>Episode 92: Automatiseret testepisode om video</title>
+    <link rel="alternate" href="https://www.youtube.com/watch?v=UnknownDur1"/>
+    <published>2026-12-14T05:15:00+00:00</published>
   </entry>
   <entry>
     <id>yt:video:AbCdEfGhI_1</id>
     <yt:videoId>AbCdEfGhI_1</yt:videoId>
     <yt:channelId>UCEPkljgNMsbW3lNYZ-j6VHw</yt:channelId>
-    <title>Episode 73: Automatiseret testepisode om video</title>
+    <title>Episode 92: Automatiseret testepisode om video</title>
     <link rel="alternate" href="https://www.youtube.com/watch?v=AbCdEfGhI_1"/>
-    <published>2026-08-10T05:00:00+00:00</published>
-    <updated>2026-08-10T05:00:00+00:00</updated>
+    <published>2026-12-14T05:00:00+00:00</published>
+    <updated>2026-12-14T05:00:00+00:00</updated>
     <media:group>
-      <media:title>Episode 73: Automatiseret testepisode om video</media:title>
+      <media:title>Episode 92: Automatiseret testepisode om video</media:title>
       <media:thumbnail url="https://i.ytimg.com/vi/AbCdEfGhI_1/hqdefault.jpg" width="480" height="360"/>
-      <media:community><media:statistics views="73"/></media:community>
+      <media:community><media:statistics views="92"/></media:community>
     </media:group>
   </entry>
   <entry>
