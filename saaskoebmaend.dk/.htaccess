@@ -11,5 +11,6 @@ RewriteRule ^youtube/?$  https://www.youtube.com/@saask%C3%B8bm%C3%A6nd [R=301,L
 # Episode-del-links: /e/63 -> hovedsitet, som slår nummer op og sender videre til den rigtige slug
 RewriteRule ^e/([0-9]+)/?$  https://xn--saaskbmnd-m3a9q.dk/e/$1 [R=301,L]
 
-# Alt andet -> forsiden på hovedsitet
-RewriteRule ^ https://xn--saaskbmnd-m3a9q.dk/ [R=301,L]
+# Øvrige stier bevares ved omdirigering til hovedsitet.
+RewriteCond %{THE_REQUEST} "^\S+\s+(/[^?\s]*)"
+RewriteRule ^ https://xn--saaskbmnd-m3a9q.dk%1 [R=301,L,NE]

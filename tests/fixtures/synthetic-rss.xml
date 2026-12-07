@@ -9,14 +9,16 @@
     <language>da</language>
     <itunes:image href="https://example.com/podcast-cover.jpg"/>
     <item>
-      <title>Episode 73: Automatiseret testepisode om video</title>
+      <title>Episode 92: Automatiseret testepisode om video</title>
       <description>En ny episode, som ikke findes i seed-kataloget.</description>
       <content:encoded><![CDATA[<p>En ny episode, som skal matches automatisk med YouTube-feedet.</p>]]></content:encoded>
-      <pubDate>Mon, 10 Aug 2026 05:00:00 GMT</pubDate>
-      <enclosure url="https://example.com/episode-73.mp3" length="123456" type="audio/mpeg"/>
-      <itunes:episode>73</itunes:episode>
+      <guid isPermaLink="false">test-episode-92</guid>
+      <link>https://podcasters.spotify.com/pod/show/saas-koebmaend/episodes/test-episode-92</link>
+      <pubDate>Mon, 14 Dec 2026 05:00:00 GMT</pubDate>
+      <enclosure url="https://example.com/episode-92.mp3" length="123456" type="audio/mpeg"/>
+      <itunes:episode>92</itunes:episode>
       <itunes:duration>00:30:00</itunes:duration>
-      <itunes:image href="https://example.com/episode-73-cover.jpg"/>
+      <itunes:image href="https://example.com/episode-92-cover.jpg"/>
     </item>
     <item>
       <title>Episode 72: Er du blevet træt af dit eget firma? Her er (den lovlige) løsning.</title>

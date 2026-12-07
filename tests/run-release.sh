@@ -2,6 +2,7 @@
 set -euo pipefail
 
 php tests/rss-cache.php
+php tests/youtube-review.php
 
 test_temp_dir="${RUNNER_TEMP:-/tmp}"
 runtime_file="$test_temp_dir/saaskoebmaend-youtube-runtime-test.json"
@@ -15,6 +16,7 @@ fallback_server_log="$test_temp_dir/saaskoebmaend-php-server-fallback.log"
 fallback_rss_snapshot_file="$test_temp_dir/saaskoebmaend-rss-snapshot-fallback.xml"
 fixture_root="$PWD/tests/fixtures"
 export SAASKOBMAEND_YOUTUBE_THUMBNAIL_PROBE_URL="file://$fixture_root/youtube-thumbnails/"
+export SAASKOBMAEND_APPLE_LOOKUP_URL="file://$fixture_root/synthetic-apple-lookup.json"
 server_pids=()
 
 cleanup_servers() {
@@ -58,7 +60,7 @@ SAASKOBMAEND_YOUTUBE_RUNTIME_FILE="$runtime_file" php tests/release.php
 SAASKOBMAEND_RSS_URL="file://$fixture_root/synthetic-rss.xml" \
 SAASKOBMAEND_RSS_SNAPSHOT_FILE="$synthetic_rss_snapshot_file" \
 SAASKOBMAEND_YOUTUBE_FEED_URL="file://$fixture_root/synthetic-youtube.xml" \
-SAASKOBMAEND_YOUTUBE_PAGE_URL='file:///dev/null' \
+SAASKOBMAEND_YOUTUBE_PAGE_URL="file://$fixture_root/synthetic-youtube-durations.html" \
 SAASKOBMAEND_YOUTUBE_RUNTIME_FILE="$synthetic_runtime_file" \
 SAASKOBMAEND_CACHE_NAMESPACE="synthetic-test-$$" \
 php -S 127.0.0.1:8878 -t public_html tests/router.php >"$synthetic_server_log" 2>&1 &
@@ -68,7 +70,7 @@ wait_for_server 'http://127.0.0.1:8878/' "$synthetic_server_log"
 
 SAASKOBMAEND_TEST_BASE_URL='http://127.0.0.1:8878' \
 SAASKOBMAEND_YOUTUBE_RUNTIME_FILE="$synthetic_runtime_file" \
-SAASKOBMAEND_PREVIOUS_SHORT_ID='ShortClip73' \
+SAASKOBMAEND_PREVIOUS_CLIP_ID='WatchClip92' \
 php tests/synthetic-youtube.php
 
 SAASKOBMAEND_RSS_URL="file://$fixture_root/synthetic-rss.xml" \

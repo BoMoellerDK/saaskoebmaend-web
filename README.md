@@ -15,8 +15,7 @@ podcastens RSS-feed, caches og renderes til HTML.
 
 - **`public_html/index.php`** er hele sitet. Det:
   - henter RSS-feedet (`https://anchor.fm/s/10eb99934/podcast/rss`),
-  - henter YouTubes offentlige kanal-feed og matcher nye videoer med episoder på titel/dato,
-    med kanalens videoside som automatisk fallback hvis feedet er nede,
+  - matcher nye YouTube-videoer med episoder ved hjælp af titel, dato og varighed,
   - bygger en liste af episoder med titel, dato, varighed, beskrivelse, lyd-URL
     og cover-billede samt eventuel YouTube-video, thumbnail og visningstal,
   - laver pæne, æ/ø/å-fri "slugs" til hver episode (fx `63-den-bedste-til-...`),
@@ -57,15 +56,22 @@ afsluttende slash redirectes også til formen uden slash.
   Deployment-workflowet forsøger desuden at opdatere snapshot-filen lige før
   upload og beholder den eksisterende version, hvis hentningen er ugyldig.
 - **YouTube-kataloget er permanent.** `data/youtube-catalog-seed.json` indeholder
-  verificerede matches mellem RSS-episoder og deres hovedvideoer. Shorts
-  i YouTubes Atom-feed fjernes fra både videokandidater og gemte matches. Nye episoder
-  matches automatisk på permanent katalog, eksakt titel, episodenummer og til
-  sidst dato ±2 dage kombineret med titellighed. Kun nye, ikke-seedede matches
-  gemmes i `data/youtube-catalog-runtime.json`, som ikke overskrives ved deployment.
+  verificerede matches mellem RSS-episoder og deres hovedvideoer. Nye matches
+  kræver en målt videovarighed, som afviger højst 4 % og højst 90 sekunder fra
+  podcastens. Derefter bruges titel, eksplicit episodenummer og udgivelsesdato.
+  Shorts og kendte ældre uploads sorteres fra. Nye matches og kendte metadata
+  for migrerede seed-videoer gemmes i `data/youtube-catalog-runtime.json`,
+  som ikke overskrives ved deployment.
   Ved et nyt match tjekkes én gang, om YouTube har `maxresdefault` (1280×720) eller
   `sddefault`, så nye afsnit ikke ender med den pixelerede `hqdefault` fra feedet.
-  Hvis YouTubes Atom-feed fejler eller kun indeholder Shorts, læses offentlige uploads automatisk
-  fra kanalens videoside uden API-nøgle, hvorefter samme matching og lagring bruges.
+  Kanalens videoside giver videovarigheder og kan finde uploads, der er faldet ud
+  af Atom-feedet. Et manglende match vises med lydafspilleren. Værtsider og sitemap
+  bruger kataloget, og samtidige forespørgsler til hver YouTube-kilde deler én
+  opdatering. Efter en fejl venter en ny opdatering mindst et minut fra sidste forsøg.
+- **Episodesiderne** indeholder YouTube-afspilleren i sidens HTML og linker til
+  afsnittet på YouTube, Spotify og Apple Podcasts. De kendte platform-id'er
+  ligger i `data/podcast-platform-episodes.json` og matches med RSS-GUID.
+  For nye episoder bruges Spotifys episodelink fra RSS og et cachet Apple-opslag.
 - **Forsidens topliste** matcher kanalens offentlige popularitetsliste med
   podcastafsnittene via YouTube-video-id og viser de fire med flest samlede
   visninger. Tallene caches i seks timer. Ved fejl bruges den seneste cache

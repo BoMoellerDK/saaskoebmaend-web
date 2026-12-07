@@ -16,6 +16,7 @@
       iframe.allowFullscreen = true;
       player.appendChild(iframe);
       facade.replaceWith(player);
+      iframe.focus();
     }, { once: true });
   });
 
@@ -23,27 +24,34 @@
   var grid = document.getElementById('episode-grid');
   if (!search || !grid) return;
 
-  var cards = Array.prototype.slice.call(grid.querySelectorAll('.episode-card-v2'));
+  var cards = Array.from(grid.querySelectorAll('.episode-card-v2'), function (card) {
+    return {
+      element: card,
+      searchText: searchKey(card.dataset.search),
+      topics: card.dataset.topics.split('|')
+    };
+  });
   var filters = Array.prototype.slice.call(document.querySelectorAll('.filter-btn[data-topic]'));
   var resultCount = document.getElementById('result-count');
   var emptyState = document.getElementById('empty-state');
   var activeTopic = 'all';
 
-  function normalized(value) {
-    return (value || '').toLocaleLowerCase('da-DK').trim();
+  function searchKey(value) {
+    return (value || '').toLocaleLowerCase('da-DK').normalize('NFC')
+      .replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa')
+      .normalize('NFD').replace(/\p{M}/gu, '')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   }
 
   function updateEpisodes() {
-    var query = normalized(search.value);
+    var tokens = searchKey(search.value).split(' ').filter(Boolean);
     var visible = 0;
 
     cards.forEach(function (card) {
-      var text = normalized(card.getAttribute('data-search'));
-      var topics = normalized(card.getAttribute('data-topics')).split('|');
-      var matchesSearch = !query || text.indexOf(query) !== -1;
-      var matchesTopic = activeTopic === 'all' || topics.indexOf(activeTopic) !== -1;
-      card.hidden = !(matchesSearch && matchesTopic);
-      if (!card.hidden) visible += 1;
+      var matchesSearch = tokens.every(function (token) { return card.searchText.includes(token); });
+      var matchesTopic = activeTopic === 'all' || card.topics.includes(activeTopic);
+      card.element.hidden = !(matchesSearch && matchesTopic);
+      if (!card.element.hidden) visible += 1;
     });
 
     if (resultCount) resultCount.textContent = visible + (visible === 1 ? ' episode' : ' episoder');
@@ -53,7 +61,7 @@
   search.addEventListener('input', updateEpisodes);
   filters.forEach(function (button) {
     button.addEventListener('click', function () {
-      activeTopic = normalized(button.getAttribute('data-topic'));
+      activeTopic = button.dataset.topic;
       filters.forEach(function (item) {
         item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
       });

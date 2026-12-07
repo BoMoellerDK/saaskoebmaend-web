@@ -197,6 +197,7 @@ img { max-width: 100%; }
 }
 .video-facade:hover .play-button { transform: translate(-50%, -50%) scale(1.08) rotate(-3deg); }
 .video-facade iframe { border: 0; height: 100%; inset: 0; position: absolute; width: 100%; }
+.video-facade:focus-within, .single-video:focus-within { outline: 3px solid var(--ink); outline-offset: 4px; }
 .audio-visual {
   align-items: center;
   aspect-ratio: 16 / 9;
@@ -332,6 +333,7 @@ img { max-width: 100%; }
 .single-topics { display: flex; gap: 7px; }
 .single-topic { background: var(--acid); border: 1px solid var(--ink); border-radius: 999px; color: var(--ink); font-size: .7rem; font-weight: 900; padding: 4px 8px; text-transform: uppercase; }
 .single-video { border: 2px solid var(--ink); border-radius: 26px; box-shadow: 9px 9px 0 var(--orange); margin: 20px 0 34px; overflow: hidden; }
+.single-video iframe { aspect-ratio: 16 / 9; background: #111; border: 0; display: block; height: auto; width: 100%; }
 .single-audio {
   align-items: center;
   background: var(--white);
