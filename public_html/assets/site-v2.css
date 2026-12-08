@@ -482,3 +482,33 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.guide-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.guide-card, .guide-episodes > li {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(16px, 3vw, 25px);
+}
+.guide-card { color: var(--ink); text-decoration: none; }
+.guide-card:hover, .guide-card:focus-visible { border-color: var(--orange-dark); }
+.guide-card h3, .guide-episodes h2 { font-size: 1.24rem; margin: 0 0 6px; }
+.guide-card p, .guide-episodes p { color: var(--ink-soft); margin: 0; }
+.guide-description { color: var(--ink-soft); font-size: 1.15rem; max-width: 60ch; }
+.guide-episodes { display: grid; gap: 12px; list-style: none; margin: 18px 0 0; padding: 0; }
+.guide-episode-link {
+  color: var(--ink);
+  display: inline-grid;
+  font-weight: 750;
+  margin-top: 12px;
+  text-underline-offset: .18em;
+}
+.episode-guide-links { border-top: 1px solid var(--line); margin: 24px 0; padding-top: 16px; }
+.episode-guide-links h2 { font-size: 1.2rem; margin: 0 0 8px; }
+.episode-guide-links ol, .episode-chapters { display: grid; gap: 6px; margin: 0; padding-left: 1.3rem; }
+.episode-guide-links a { color: var(--ink); text-underline-offset: .18em; }
+.episode-chapters time { font-variant-numeric: tabular-nums; margin-right: .4em; }

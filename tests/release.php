@@ -123,7 +123,7 @@ check(strpos($home['body'], 'id="episode-search"') !== false, 'Søgning mangler'
 check(strpos($home['body'], '/assets/site-v2.js?v=2') !== false, 'JavaScript mangler');
 check(strpos($home['body'], '</html>') !== false, 'HTML-outputtet er afkortet, sandsynligvis pga. en PHP-fatal');
 
-foreach (['/den-her-side-findes-ikke', '/episode/findes-ikke', '/vaert/findes-ikke', '/e/999999'] as $missing_path) {
+foreach (['/den-her-side-findes-ikke', '/episode/findes-ikke', '/vaert/findes-ikke', '/guide/findes-ikke', '/e/999999'] as $missing_path) {
     $missing = request_path($missing_path);
     $missing_dom = new DOMDocument();
     @$missing_dom->loadHTML($missing['body']);
@@ -167,6 +167,15 @@ check((bool)array_filter($short['headers'], function ($header) {
     return stripos($header, 'Location: https://xn--saaskbmnd-m3a9q.dk/episode/72-') === 0;
 }), 'Kortlinket mangler korrekt Location-header');
 
+$episode_path = '/episode/72-er-du-blevet-traet-af-dit';
+$campaign_query = '?utm_source=nyhedsbrev&utm_content=Bo%20M%C3%B8ller';
+foreach (['/e/72', $episode_path . '/', '/episode/72-tidligere-titel'] as $redirect_path) {
+    $campaign_redirect = request_path($redirect_path . $campaign_query);
+    check($campaign_redirect['status'] === 301, $redirect_path . ' giver ikke 301 med kampagneparametre');
+    check(in_array('Location: https://xn--saaskbmnd-m3a9q.dk' . $episode_path . $campaign_query, $campaign_redirect['headers'], true),
+        $redirect_path . ' bevarer ikke kampagneparametrene i omdirigeringen');
+}
+
 $sitemap = request_path('/sitemap.xml');
 check($sitemap['status'] === 200, 'Sitemap svarer ikke 200');
 $sitemap_urls = [];
@@ -176,7 +185,27 @@ $episode_urls = array_values(array_filter($sitemap_urls, function ($url) {
     return strpos($url, '/episode/') !== false;
 }));
 check(count($episode_urls) === $expected_episode_count, 'Sitemap indeholder ikke alle episodesider');
-check(count($sitemap_urls) === $expected_episode_count + 3, 'Sitemap mangler forside eller værtssider');
+$guide_paths = ['/guide/saelg-en-virksomhed', '/guide/danske-saas-founderhistorier'];
+check(count($sitemap_urls) === $expected_episode_count + 3 + count($guide_paths), 'Sitemap mangler forside, værtssider eller lytteguider');
+foreach ($guide_paths as $guide_path) {
+    $guide_page = request_path($guide_path);
+    check($guide_page['status'] === 200, $guide_path . ' svarer ikke 200');
+    $guide_url = 'https://xn--saaskbmnd-m3a9q.dk' . $guide_path;
+    check(in_array($guide_url, $sitemap_urls, true), $guide_path . ' mangler i sitemap');
+    $guide_dom = new DOMDocument();
+    @$guide_dom->loadHTML($guide_page['body']);
+    $guide_xpath = new DOMXPath($guide_dom);
+    check($guide_xpath->evaluate('string(//link[@rel="canonical"]/@href)') === $guide_url, $guide_path . ' har forkert canonical');
+    $recommended = $guide_xpath->query('//ol[@class="guide-episodes"]//a/@href');
+    check($recommended->length >= 4, $guide_path . ' mangler anbefalede afsnit');
+    foreach ($recommended as $link) {
+        check(in_array('https://xn--saaskbmnd-m3a9q.dk' . $link->nodeValue, $episode_urls, true), $guide_path . ' linker til en episode uden for sitemap');
+    }
+}
+check(strpos($home['body'], 'href="/guide/saelg-en-virksomhed"') !== false, 'Forsiden linker ikke til lytteguiden om salg');
+$clerk = request_path('/episode/20-fra-ingenting-150-mand');
+check(strpos($clerk['body'], '<title>Hans-Kristian Bjerregaard om at bygge Clerk (del 1 af 3)') !== false, 'Clerk del 1 mangler den særskilte sidetitel');
+check(strpos($clerk['body'], 'href="/episode/22-fra-ingenting-150-mand"') !== false, 'Clerk del 1 linker ikke til del 3');
 
 $rendered_og_titles = [];
 $rendered_og_images = [];

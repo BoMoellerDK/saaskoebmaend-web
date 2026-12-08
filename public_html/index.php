@@ -1176,6 +1176,14 @@ foreach ($rss_items as $idx => $item) {
 }
 $total = count($episodes);
 
+$episodes_by_guid = array_column($episodes, null, 'guid');
+$guides = require dirname(__DIR__) . '/data/listening-guides.php';
+foreach ($guides as $guide_slug => &$guide_config) {
+    $guide_config['episodes'] = array_intersect_key($guide_config['episodes'], $episodes_by_guid);
+    if (!$guide_config['episodes']) unset($guides[$guide_slug]);
+}
+unset($guide_config);
+
 // Anvend evt. manuelle billed-overrides (efter episodenumre er endeligt sat)
 foreach ($episodes as &$ep_ref) {
     if (isset($episode_image_overrides[(int)$ep_ref['ep_no']])) {
@@ -1213,9 +1221,16 @@ $all_topics = array_values(array_filter($topic_order, function ($topic) use ($to
 
 // ===== Routing =====
 
+$query_string = $_SERVER['QUERY_STRING'] ?? '';
+$redirect_query = $query_string === '' ? '' : '?' . strtr($query_string, [
+    "\r" => '%0D',
+    "\n" => '%0A',
+    '#' => '%23',
+]);
+
 // Én kanonisk form pr. URL: gamle links med afsluttende slash flyttes permanent.
 if ($request_uri !== '/' && substr($request_uri, -1) === '/') {
-    header('Location: ' . rtrim($site_url, '/') . $path, true, 301);
+    header('Location: ' . rtrim($site_url, '/') . $path . $redirect_query, true, 301);
     exit;
 }
 
@@ -1253,6 +1268,10 @@ if (preg_match('#^/sitemap\.xml$#', $request_uri)) {
             echo '    </image:image>' . "\n";
         }
         echo '  </url>' . "\n";
+    }
+
+    foreach (array_keys($guides) as $guide_slug) {
+        echo '  <url><loc>' . htmlspecialchars($base . '/guide/' . $guide_slug, ENT_XML1) . '</loc></url>' . "\n";
     }
 
     foreach ($episodes as $ep) {
@@ -1294,6 +1313,13 @@ if (preg_match('#^/llms\.txt$#', $request_uri)) {
         $L[] = '- [' . $h['name'] . '](' . $profile_url . ') — ' . $h['long_bio'];
     }
     $L[] = '';
+    if ($guides) {
+        $L[] = '## Lytteguider';
+        foreach ($guides as $guide_slug => $guide_config) {
+            $L[] = '- [' . $guide_config['title'] . '](' . $base . '/guide/' . $guide_slug . '): ' . $guide_config['description'];
+        }
+        $L[] = '';
+    }
     $L[] = '## Episoder';
     foreach ($episodes as $ep) {
         $loc = $base . '/episode/' . rawurlencode($ep['slug']);
@@ -1314,6 +1340,7 @@ if (preg_match('#^/llms\.txt$#', $request_uri)) {
 
 // --- Episode / vært / forside / 404 ---
 $is_single = false; $requested_slug = null; $is_host = false; $host_profile = null; $is_404 = false;
+$guide = null;
 
 if ($path === '' || $path === '/') {
     $popular_views = $youtube_disabled ? [] : fetch_youtube_popular_views($youtube_page_url);
@@ -1327,12 +1354,14 @@ if ($path === '' || $path === '/') {
         return (int)$b['youtube_views'] <=> (int)$a['youtube_views'];
     });
     $popular_episodes = array_slice($popular_episodes, 0, 4);
+} elseif (strpos($path, '/guide/') === 0 && isset($guides[substr($path, 7)])) {
+    $guide = $guides[substr($path, 7)];
 } elseif (preg_match('#^/e/(\d+)$#', $path, $m)) {
     // Kort del-link: /e/63 -> 301 til den fulde episode-URL
     $wanted = (int)$m[1];
     foreach ($episodes as $ep) {
         if ((int)$ep['ep_no'] === $wanted) {
-            header('Location: ' . rtrim($site_url, '/') . '/episode/' . rawurlencode($ep['slug']), true, 301);
+            header('Location: ' . rtrim($site_url, '/') . '/episode/' . rawurlencode($ep['slug']) . $redirect_query, true, 301);
             exit;
         }
     }
@@ -1356,7 +1385,7 @@ if ($path === '' || $path === '/') {
             }
         }
         if ($legacy_target) {
-            header('Location: ' . rtrim($site_url, '/') . '/episode/' . rawurlencode($legacy_target['slug']), true, 301);
+            header('Location: ' . rtrim($site_url, '/') . '/episode/' . rawurlencode($legacy_target['slug']) . $redirect_query, true, 301);
             exit;
         } else {
             http_response_code(404);
@@ -1381,7 +1410,7 @@ if ($path === '' || $path === '/') {
 }
 
 // ===== SEO / OG =====
-$page_title = "SaaS Købmænd Podcast – Alle episoder";
+$page_title = "SaaS Købmænd – Dansk podcast om SaaS og iværksætteri";
 $page_description = $series_description;
 $page_url = rtrim($site_url, '/') . '/';
 $og_image = $cover_image;
@@ -1390,14 +1419,24 @@ $og_image_height = 1400;
 $social_title = null;
 
 $single = null; $prev_link = null; $prev_label = null; $next_link = null; $next_label = null;
+$editorial = [];
+$episode_series = [];
 
 if ($is_single) {
     $i = $slug_to_index[$requested_slug];
     $single = $episodes[$i];
 
-    $page_title = teaser($single['title'], 52) . " – SaaS Købmænd";
+    $editorial_by_guid = require dirname(__DIR__) . '/data/episode-editorial.php';
+    $editorial = $editorial_by_guid[$single['guid']] ?? [];
+    foreach (require dirname(__DIR__) . '/data/episode-series.php' as $series_title => $member_guids) {
+        if (in_array($single['guid'], $member_guids, true)) {
+            $episode_series = ['title' => $series_title, 'members' => $member_guids];
+            break;
+        }
+    }
+    $page_title = ($editorial['title'] ?? $single['title']) . " – SaaS Købmænd";
     $social_title = $single['title'] . " – SaaS Købmænd";
-    $page_description = teaser($single['content'], 160);
+    $page_description = $editorial['description'] ?? teaser($single['content'], 160);
     $page_url = rtrim($site_url, '/') . '/episode/' . rawurlencode($single['slug']);
 
     $og_image = !empty($single['youtube_thumbnail'])
@@ -1418,6 +1457,10 @@ if ($is_single) {
     }
     if ($lower) { $prev_link  = '/episode/' . htmlspecialchars($lower['slug']);  $prev_label = '← Episode ' . (int)$lower['ep_no']; }
     if ($higher){ $next_link  = '/episode/' . htmlspecialchars($higher['slug']); $next_label = 'Episode ' . (int)$higher['ep_no'] . ' →'; }
+} elseif ($guide) {
+    $page_title = $guide['title'] . ' – Lytteguide | SaaS Købmænd';
+    $page_description = $guide['description'];
+    $page_url = rtrim($site_url, '/') . $path;
 } elseif ($is_host && $host_profile) {
     $page_title = $host_profile['name'] . ' – Podcastvært på SaaS Købmænd';
     $page_description = teaser($host_profile['long_bio'], 160);
@@ -1565,6 +1608,19 @@ if ($is_single && $single) {
             ['@type' => 'ListItem', 'position' => 2, 'name' => 'Værter', 'item' => $ld_base . '/#vaerterne'],
             ['@type' => 'ListItem', 'position' => 3, 'name' => $host_profile['name'], 'item' => $page_url],
         ],
+    ];
+} elseif ($guide) {
+    $ld_graph[] = [
+        '@type' => 'CollectionPage',
+        '@id' => $page_url . '#webpage',
+        'url' => $page_url,
+        'name' => $guide['title'],
+        'description' => $page_description,
+        'inLanguage' => 'da-DK',
+        'isPartOf' => $ld_website_ref,
+        'hasPart' => array_map(function ($guid) use ($episodes_by_guid, $ld_base) {
+            return ['@id' => $ld_base . '/episode/' . rawurlencode($episodes_by_guid[$guid]['slug']) . '#episode'];
+        }, array_keys($guide['episodes'])),
     ];
 } elseif (!$is_404) {
     $ld_graph[] = [
@@ -1833,7 +1889,7 @@ if ($ld_graph) {
         }
     </style>
     <?php endif; ?>
-    <link rel="stylesheet" href="/assets/site-v2.css?v=4">
+    <link rel="stylesheet" href="/assets/site-v2.css?v=5">
     <?php if ($is_404): ?><link rel="stylesheet" href="/assets/not-found.css?v=2"><?php endif; ?>
 
 <!-- OctoReports Tracking -->
@@ -1858,8 +1914,8 @@ if ($ld_graph) {
   </header>
   <?php endif; ?>
 
-  <main class="container <?= $is_single ? 'single' : ($is_host ? 'host-page' : ($is_404 ? 'not-found-page' : '')) ?>">
-  <?php if (!$is_single && !$is_host && !$is_404): ?>
+  <main class="container <?= $is_single || $guide ? 'single' : ($is_host ? 'host-page' : ($is_404 ? 'not-found-page' : '')) ?>">
+  <?php if (!$is_single && !$is_host && !$is_404 && !$guide): ?>
     <?php $latest = $episodes[0] ?? null; ?>
     <section class="home-hero" aria-labelledby="show-title">
       <div class="hero-copy">
@@ -1869,6 +1925,7 @@ if ($ld_graph) {
         <div class="hero-actions">
           <?php if ($latest): ?><a class="button button-primary" href="<?= '/episode/' . htmlspecialchars($latest['slug']) ?>">Se seneste episode <span aria-hidden="true">→</span></a><?php endif; ?>
           <a class="button button-secondary" href="#episoder">Find en episode</a>
+          <?php if ($guides): ?><a class="button button-secondary" href="#lytteguider">Lytteguider</a><?php endif; ?>
         </div>
       </div>
 
@@ -1911,6 +1968,20 @@ if ($ld_graph) {
           <div class="popular-rank">#<?= $rank + 1 ?> populær</div>
           <h3><?= htmlspecialchars($ep['title']) ?></h3>
           <div class="popular-views"><?= htmlspecialchars(format_views($ep['youtube_views'])) ?> visninger</div>
+        </a>
+        <?php endforeach; ?>
+      </div>
+    </section>
+    <?php endif; ?>
+
+    <?php if ($guides): ?>
+    <section class="section" id="lytteguider" aria-labelledby="guides-title">
+      <div class="section-header"><div><h2 id="guides-title">Lytteguider</h2></div></div>
+      <div class="guide-grid">
+        <?php foreach ($guides as $guide_slug => $guide_config): ?>
+        <a class="guide-card" href="<?= '/guide/' . htmlspecialchars($guide_slug) ?>">
+          <h3><?= htmlspecialchars($guide_config['title']) ?></h3>
+          <p><?= htmlspecialchars($guide_config['description']) ?></p>
         </a>
         <?php endforeach; ?>
       </div>
@@ -1962,6 +2033,26 @@ if ($ld_graph) {
       <div class="empty-state" id="empty-state">Ingen episoder matcher din søgning endnu.</div>
     </section>
 
+  <?php elseif ($guide): ?>
+    <article aria-labelledby="guide-title">
+      <header class="single-head">
+        <nav class="crumbs" aria-label="Brødkrummesti"><a href="/#lytteguider">Lytteguider</a><span aria-hidden="true">›</span><span><?= htmlspecialchars($guide['title']) ?></span></nav>
+        <h1 id="guide-title"><?= htmlspecialchars($guide['title']) ?></h1>
+        <p class="guide-description"><?= htmlspecialchars($guide['description']) ?></p>
+      </header>
+      <ol class="guide-episodes">
+        <?php foreach ($guide['episodes'] as $episode_guid => $recommendation): $guide_episode = $episodes_by_guid[$episode_guid]; ?>
+        <li>
+          <h2><?= htmlspecialchars($recommendation['question']) ?></h2>
+          <p><?= htmlspecialchars($recommendation['recommendation']) ?></p>
+          <a class="guide-episode-link" href="<?= '/episode/' . htmlspecialchars($guide_episode['slug']) ?>">
+            <span class="related-no">Episode <?= (int)$guide_episode['ep_no'] ?><?php if ($guide_episode['duration']): ?> · <?= htmlspecialchars($guide_episode['duration']) ?><?php endif; ?></span>
+            <span><?= htmlspecialchars($guide_episode['title']) ?></span>
+          </a>
+        </li>
+        <?php endforeach; ?>
+      </ol>
+    </article>
   <?php elseif ($is_single && $single): ?>
     <article>
       <header class="single-head">
@@ -1997,10 +2088,22 @@ if ($ld_graph) {
       <?php $share_link = rtrim($short_url, '/') . '/e/' . (int)$single['ep_no']; ?>
       <div class="share-row"><span>Del episoden:</span><span class="share-url"><?= htmlspecialchars(preg_replace('#^https?://#', '', $share_link)) ?></span><button type="button" class="copy-btn" data-link="<?= htmlspecialchars($share_link) ?>" onclick="copyShareLink(this)">Kopiér link</button></div>
 
+      <?php if (!empty($editorial['chapters']) && !empty($single['youtube_id'])): ?>
+      <section class="episode-guide-links" aria-labelledby="chapters-title">
+        <h2 id="chapters-title">Kapitler på YouTube</h2>
+        <ul class="episode-chapters">
+          <?php foreach ($editorial['chapters'] as $seconds => $label): ?>
+          <li><a href="<?= htmlspecialchars('https://www.youtube.com/watch?v=' . $single['youtube_id'] . '&t=' . $seconds . 's') ?>"><time datetime="PT<?= $seconds ?>S"><?= sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60) ?></time> <?= htmlspecialchars($label) ?></a></li>
+          <?php endforeach; ?>
+        </ul>
+      </section>
+      <?php endif; ?>
+
       <div class="episode-content-wrap">
         <div>
           <div class="content-label">Om episoden</div>
           <div class="content">
+            <?php if (!empty($editorial['description'])): ?><p><strong><?= htmlspecialchars($editorial['description']) ?></strong></p><?php endif; ?>
             <?php
               $has_html = $single['content'] !== '' && $single['content'] !== strip_tags($single['content']);
               if ($has_html) echo sanitize_episode_html($single['content']);
@@ -2015,6 +2118,31 @@ if ($ld_graph) {
           <a href="<?= htmlspecialchars($short_url . '/apple') ?>" target="_blank" rel="noopener">Følg på Apple ↗</a>
         </aside>
       </div>
+
+      <?php if ($episode_series): ?>
+      <section class="episode-guide-links" aria-labelledby="series-title">
+        <h2 id="series-title"><?= htmlspecialchars($episode_series['title']) ?></h2>
+        <ol>
+          <?php foreach ($episode_series['members'] as $part => $member_guid): ?>
+          <?php if (isset($episodes_by_guid[$member_guid])): $member = $episodes_by_guid[$member_guid]; ?>
+          <li>
+            <?php if ($member_guid === $single['guid']): ?>
+              <span aria-current="page">Del <?= $part + 1 ?> · Dette afsnit</span>
+            <?php else: ?>
+              <a href="<?= '/episode/' . htmlspecialchars($member['slug']) ?>">Del <?= $part + 1 ?> · Episode <?= (int)$member['ep_no'] ?></a>
+            <?php endif; ?>
+          </li>
+          <?php endif; ?>
+          <?php endforeach; ?>
+        </ol>
+      </section>
+      <?php endif; ?>
+
+      <?php foreach ($guides as $guide_slug => $guide_config): ?>
+      <?php if (isset($guide_config['episodes'][$single['guid']])): ?>
+        <p class="episode-guide-links"><a href="<?= '/guide/' . htmlspecialchars($guide_slug) ?>">Lytteguide · <?= htmlspecialchars($guide_config['title']) ?></a></p>
+      <?php endif; ?>
+      <?php endforeach; ?>
 
       <div class="nav-ep">
         <?= $prev_link ? '<a class="nav-btn left" href="' . $prev_link . '">' . htmlspecialchars($prev_label) . '</a>' : '<span class="nav-btn left disabled">Ingen tidligere</span>' ?>
