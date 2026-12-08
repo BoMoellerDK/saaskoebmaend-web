@@ -568,17 +568,9 @@ img { max-width: 100%; }
 .episode-chapters a:hover span, .episode-chapters a:focus-visible span { text-decoration: underline; }
 .episode-chapters time { color: var(--orange-dark); font-size: .88rem; font-variant-numeric: tabular-nums; }
 .episode-chapters time { font-weight: 750; padding-top: 2px; }
-.episode-notes {
-  background: var(--paper-deep);
-  border: 0;
-  border-left: 3px solid var(--orange);
-  padding: clamp(18px, 3vw, 32px);
-  scroll-margin-top: 16px;
-}
-.episode-notes h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); letter-spacing: -.035em; }
-.episode-notes-lead { color: var(--ink-soft); font-size: 1.05rem; margin: 0; max-width: 62ch; }
+.episode-notes { scroll-margin-top: 16px; }
+.episode-notes-lead { color: var(--ink-soft); margin: 0; max-width: 68ch; }
 .episode-notes h3 { font-size: .9rem; margin: 18px 0 4px; }
-.episode-notes .episode-chapters a { gap: 8px; grid-template-columns: 3.2rem minmax(0, 1fr); padding: 5px 0; }
 .episode-notes-next { margin: 15px 0 0; }
 .episode-notes-next a { font-weight: 800; }
 .episode-notes-next span { color: var(--orange-dark); }

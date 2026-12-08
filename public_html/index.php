@@ -293,15 +293,17 @@ function iso8601_duration($seconds) {
 // Sanitér HTML fra RSS-feedet: tillad kun en whitelist af tags, fjern ALLE
 // attributter undtagen sikre href'er på <a> (strip_tags fjerner tags, men ikke
 // fx onclick="" eller href="javascript:" på tilladte tags – derfor DOM-rensning).
-function sanitize_episode_html($html) {
+function render_episode_description($html) {
     $html = (string)$html;
     if (trim($html) === '') return '';
 
     $allowed = ['p','br','strong','em','b','i','ul','ol','li','a','blockquote','h2','h3','h4','code','pre'];
 
-    // Fallback hvis ext-dom mangler: render som ren tekst (aldrig rå HTML).
-    if (!class_exists('DOMDocument')) {
-        return nl2br(htmlspecialchars(trim(strip_tags($html)), ENT_QUOTES, 'UTF-8'));
+    $plain = strip_tags($html);
+    if ($plain === $html || !class_exists('DOMDocument')) {
+        $plain = html_entity_decode($plain, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $plain = preg_replace('/\R(?:\h*\R)+/u', "\n", trim($plain));
+        return nl2br(htmlspecialchars($plain, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
     }
 
     $doc = new DOMDocument();
@@ -345,8 +347,28 @@ function sanitize_episode_html($html) {
     }
 
     $wrap = $xpath->query('//*[@id="__wrap"]')->item(0);
+    if (!$wrap) return '';
+
+    // Spotify bruger både tomme afsnit og gentagne <br> til blanke linjer.
+    $blank = '/^[\s\x{200B}\x{FEFF}]*$/u';
+    foreach ($xpath->query('.//p[not(ancestor::pre)]', $wrap) as $paragraph) {
+        if (preg_match($blank, $paragraph->textContent)) $paragraph->parentNode->removeChild($paragraph);
+    }
+
+    $blocks = ['p', 'ul', 'ol', 'li', 'blockquote', 'h2', 'h3', 'h4', 'pre'];
+    $after_break = false;
+    foreach ($xpath->query('.//node()[not(ancestor::pre)]', $wrap) as $node) {
+        if ($node->nodeName === 'br') {
+            if ($after_break) $node->parentNode->removeChild($node);
+            $after_break = true;
+        } elseif (in_array($node->nodeName, $blocks, true) ||
+            ($node instanceof DOMText && !preg_match($blank, $node->textContent))) {
+            $after_break = false;
+        }
+    }
+
     $out = '';
-    if ($wrap) foreach ($wrap->childNodes as $c) $out .= $doc->saveHTML($c);
+    foreach ($wrap->childNodes as $c) $out .= $doc->saveHTML($c);
     return $out;
 }
 // Fjern tomme felter (null, '', []) rekursivt fra et JSON-LD-træ
@@ -1907,7 +1929,7 @@ if ($ld_graph) {
         }
     </style>
     <?php endif; ?>
-    <link rel="stylesheet" href="/assets/site-v2.css?v=10">
+    <link rel="stylesheet" href="/assets/site-v2.css?v=11">
     <?php if ($is_404): ?><link rel="stylesheet" href="/assets/not-found.css?v=2"><?php endif; ?>
 
 <!-- OctoReports Tracking -->
@@ -2156,11 +2178,7 @@ if ($ld_graph) {
           <div class="content-label">Om episoden</div>
           <div class="content">
             <?php if (empty($episode_notes['lead']) && !empty($editorial['description'])): ?><p><strong><?= htmlspecialchars($editorial['description']) ?></strong></p><?php endif; ?>
-            <?php
-              $has_html = $single['content'] !== '' && $single['content'] !== strip_tags($single['content']);
-              if ($has_html) echo sanitize_episode_html($single['content']);
-              else echo nl2br(htmlspecialchars(html_entity_decode(trim($single['content']), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-            ?>
+            <?= render_episode_description($single['content']) ?>
           </div>
         </div>
         <aside class="episode-aside">
@@ -2398,16 +2416,7 @@ if ($ld_graph) {
         <?php endif; ?>
 
         <div class="content">
-            <?php
-              $has_html = $single['content'] !== '' && $single['content'] !== strip_tags($single['content']);
-              if ($has_html) {
-                  echo sanitize_episode_html($single['content']);
-              } else {
-                  // Ren tekst: afkod evt. entiteter først, så de ikke dobbelt-encodes
-                  $plain = html_entity_decode(trim($single['content']), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                  echo nl2br(htmlspecialchars($plain));
-              }
-            ?>
+            <?= render_episode_description($single['content']) ?>
         </div>
 
         <div class="nav-ep">
