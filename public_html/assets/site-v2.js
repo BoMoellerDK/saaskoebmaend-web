@@ -20,6 +20,20 @@
     }, { once: true });
   });
 
+  var transcript = document.getElementById('transskription');
+  if (transcript) {
+    var transcriptLink = document.querySelector('.transcript-link a');
+    transcriptLink.addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      transcript.open = true;
+      transcript.querySelector('summary').focus({ preventScroll: true });
+      if (location.hash !== transcriptLink.hash) history.pushState(null, '', transcriptLink.hash);
+      transcript.scrollIntoView();
+    });
+    if (location.hash === '#transskription') transcript.open = true;
+  }
+
   var search = document.getElementById('episode-search');
   var grid = document.getElementById('episode-grid');
   if (!search || !grid) return;

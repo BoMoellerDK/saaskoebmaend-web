@@ -1422,10 +1422,13 @@ $single = null; $prev_link = null; $prev_label = null; $next_link = null; $next_
 $editorial = [];
 $episode_series = [];
 $chapters = [];
+$transcript = [];
 
 if ($is_single) {
     $i = $slug_to_index[$requested_slug];
     $single = $episodes[$i];
+    require_once dirname(__DIR__) . '/data/episode-transcript.php';
+    $transcript = episode_transcript($single['guid']);
 
     $editorial_by_guid = require dirname(__DIR__) . '/data/episode-editorial.php';
     $editorial = $editorial_by_guid[$single['guid']] ?? [];
@@ -1897,7 +1900,7 @@ if ($ld_graph) {
         }
     </style>
     <?php endif; ?>
-    <link rel="stylesheet" href="/assets/site-v2.css?v=6">
+    <link rel="stylesheet" href="/assets/site-v2.css?v=7">
     <?php if ($is_404): ?><link rel="stylesheet" href="/assets/not-found.css?v=2"><?php endif; ?>
 
 <!-- OctoReports Tracking -->
@@ -1933,7 +1936,6 @@ if ($ld_graph) {
         <div class="hero-actions">
           <?php if ($latest): ?><a class="button button-primary" href="<?= '/episode/' . htmlspecialchars($latest['slug']) ?>">Se seneste episode <span aria-hidden="true">→</span></a><?php endif; ?>
           <a class="button button-secondary" href="#episoder">Find en episode</a>
-          <?php if ($guides): ?><a class="button button-secondary" href="#lytteguider">Guides til købmænd</a><?php endif; ?>
         </div>
       </div>
 
@@ -1984,13 +1986,13 @@ if ($ld_graph) {
 
     <?php if ($guides): ?>
     <section class="section guides-section" id="lytteguider" aria-labelledby="guides-title">
-      <div class="section-header"><div><h2 id="guides-title">Guides til købmænd</h2><p>Vælg det spørgsmål, du står med, og find et afsnit, der kan hjælpe.</p></div></div>
+      <h2 id="guides-title">Guides til købmænd</h2>
       <div class="guide-grid">
         <?php foreach ($guides as $guide_slug => $guide_config): ?>
         <a class="guide-card" href="<?= '/guide/' . htmlspecialchars($guide_slug) ?>">
-          <h3><?= htmlspecialchars($guide_config['title']) ?></h3>
-          <p><?= htmlspecialchars($guide_config['description']) ?></p>
-          <div class="guide-card-footer"><span><?= count($guide_config['episodes']) ?> episoder</span><strong>Se guiden <span aria-hidden="true">→</span></strong></div>
+          <div><h3><?= htmlspecialchars($guide_config['title']) ?></h3>
+          <p><?= htmlspecialchars($guide_config['summary']) ?></p></div>
+          <span class="guide-arrow" aria-hidden="true">→</span>
         </a>
         <?php endforeach; ?>
       </div>
@@ -2100,6 +2102,8 @@ if ($ld_graph) {
         </nav><?php endif; ?>
       </div>
 
+      <?php if ($transcript): ?><p class="transcript-link"><a href="#transskription">Læs transskriptionen <span aria-hidden="true">↓</span></a></p><?php endif; ?>
+
       <?php $share_link = rtrim($short_url, '/') . '/e/' . (int)$single['ep_no']; ?>
       <div class="share-row"><span>Del episoden:</span><span class="share-url"><?= htmlspecialchars(preg_replace('#^https?://#', '', $share_link)) ?></span><button type="button" class="copy-btn" data-link="<?= htmlspecialchars($share_link) ?>" onclick="copyShareLink(this)">Kopiér link</button></div>
 
@@ -2108,7 +2112,7 @@ if ($ld_graph) {
         <h2 id="chapters-title">Kapitler på YouTube</h2>
         <ul class="episode-chapters">
           <?php foreach ($chapters as $seconds => $label): ?>
-          <li><a href="<?= htmlspecialchars('https://www.youtube.com/watch?v=' . $single['youtube_id'] . '&t=' . $seconds . 's') ?>"><time datetime="PT<?= $seconds ?>S"><?= sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60) ?></time> <?= htmlspecialchars($label) ?></a></li>
+          <li><a href="<?= htmlspecialchars('https://www.youtube.com/watch?v=' . $single['youtube_id'] . '&t=' . $seconds . 's') ?>"><time datetime="PT<?= $seconds ?>S"><?= str_pad(format_duration($seconds), 5, '0', STR_PAD_LEFT) ?></time><span><?= htmlspecialchars($label) ?></span></a></li>
           <?php endforeach; ?>
         </ul>
       </section>
@@ -2133,6 +2137,18 @@ if ($ld_graph) {
           <a href="<?= htmlspecialchars($short_url . '/apple') ?>" target="_blank" rel="noopener">Følg på Apple ↗</a>
         </aside>
       </div>
+
+      <?php if ($transcript): ?>
+      <details class="episode-transcript" id="transskription">
+        <summary>Transskription</summary>
+        <?php if ($transcript['draft']): ?><p class="transcript-draft">Automatisk kladde. Navne, tal og ordlyd afventer korrektur.</p><?php endif; ?>
+        <div class="transcript-body">
+          <?php foreach ($transcript['paragraphs'] as $paragraph): ?>
+          <p><time datetime="PT<?= $paragraph['seconds'] ?>S"><?= str_pad(format_duration($paragraph['seconds']), 5, '0', STR_PAD_LEFT) ?></time><span><?= htmlspecialchars($paragraph['text']) ?></span></p>
+          <?php endforeach; ?>
+        </div>
+      </details>
+      <?php endif; ?>
 
       <?php if ($episode_series): ?>
       <section class="episode-guide-links" aria-labelledby="series-title">
@@ -2529,7 +2545,7 @@ function copyShareLink(btn){
   }
 }
 </script>
-<script src="/assets/site-v2.js?v=2"></script>
+<script src="/assets/site-v2.js?v=3"></script>
 <?php if ($is_404): ?><script src="/assets/not-found.js?v=1"></script><?php endif; ?>
 </body>
 </html>

@@ -4,6 +4,7 @@
 return [
     'saelg-en-virksomhed' => [
         'title' => 'Salg af virksomhed',
+        'summary' => 'Episoder om at forberede et salg, gennemføre due diligence og finde sig til rette bagefter.',
         'description' => 'Find det afsnit, der kan hjælpe dig videre med at sælge en virksomhed, fra de første overvejelser til due diligence og livet efter salget.',
         'episodes' => [
             'https://api.spreaker.com/episode/66180516' => [
@@ -30,6 +31,7 @@ return [
     ],
     'danske-saas-founderhistorier' => [
         'title' => 'Danske SaaS-founderhistorier',
+        'summary' => 'Hvordan danske founders byggede Umbraco, Clerk, DynamicWeb og andre SaaS-virksomheder.',
         'description' => 'Vælg en dansk founderhistorie efter det, du vil lære om at bygge, finansiere eller sælge en softwarevirksomhed.',
         'episodes' => [
             'https://api.spreaker.com/episode/66180515' => [
