@@ -1,0 +1,31 @@
+name: Forbered episodenoter
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hent koden
+        uses: actions/checkout@v4
+
+      - name: Installér PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: simplexml
+          coverage: none
+
+      - name: Hent materiale til de seneste episoder
+        run: php scripts/draft-episode-notes.php --days=14 > "$RUNNER_TEMP/episode-note-drafts.json"
+
+      - name: Gem materialet til redigering
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode-note-drafts
+          path: ${{ runner.temp }}/episode-note-drafts.json
+          retention-days: 7

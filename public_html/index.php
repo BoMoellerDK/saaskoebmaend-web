@@ -1428,6 +1428,7 @@ $single = null; $prev_link = null; $prev_label = null; $next_link = null; $next_
 $editorial = [];
 $episode_series = [];
 $chapters = [];
+$episode_notes = [];
 
 if ($is_single) {
     $i = $slug_to_index[$requested_slug];
@@ -1442,6 +1443,10 @@ if ($is_single) {
             $chapters = $youtube_chapters[$single['youtube_id']] ?? [];
         }
     }
+    $notes_by_guid = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/episode-notes.json'), true);
+    $episode_notes = $notes_by_guid[$single['guid']] ?? [];
+    $note_moments = array_intersect_key($episode_notes['moments'] ?? [], $chapters);
+    $note_guide = $guides[$episode_notes['guide'] ?? ''] ?? null;
     foreach (require dirname(__DIR__) . '/data/episode-series.php' as $series_title => $member_guids) {
         if (in_array($single['guid'], $member_guids, true)) {
             $episode_series = ['title' => $series_title, 'members' => $member_guids];
@@ -1691,9 +1696,8 @@ if ($ld_graph) {
     <?php if ($is_single && $prev_link): ?><link rel="prev" href="<?= $prev_link ?>"><?php endif; ?>
     <?php if ($is_single && $next_link): ?><link rel="next" href="<?= $next_link ?>"><?php endif; ?>
 
-    <link rel="icon" href="/favicon.ico" sizes="32x32">
-    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
-    <link rel="alternate icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 96x96">
+    <link rel="icon" href="/assets/icons/podcast-cover-96.png" type="image/png" sizes="96x96">
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" sizes="180x180">
     <link rel="manifest" href="/site.webmanifest">
     <?php if ($youtube_videos): ?><link rel="preconnect" href="https://i.ytimg.com" crossorigin><?php endif; ?>
@@ -1903,7 +1907,7 @@ if ($ld_graph) {
         }
     </style>
     <?php endif; ?>
-    <link rel="stylesheet" href="/assets/site-v2.css?v=9">
+    <link rel="stylesheet" href="/assets/site-v2.css?v=10">
     <?php if ($is_404): ?><link rel="stylesheet" href="/assets/not-found.css?v=2"><?php endif; ?>
 
 <!-- OctoReports Tracking -->
@@ -2118,6 +2122,24 @@ if ($ld_graph) {
       <?php $share_link = rtrim($short_url, '/') . '/e/' . (int)$single['ep_no']; ?>
       <div class="share-row"><span>Del episoden:</span><span class="share-url"><?= htmlspecialchars(preg_replace('#^https?://#', '', $share_link)) ?></span><button type="button" class="copy-btn" data-link="<?= htmlspecialchars($share_link) ?>" onclick="copyShareLink(this)">Kopiér link</button></div>
 
+      <?php if (!empty($episode_notes['lead'])): ?>
+      <section id="episode-notes" class="episode-notes episode-guide-links" aria-labelledby="episode-notes-title">
+        <h2 id="episode-notes-title">Kort fortalt</h2>
+        <p class="episode-notes-lead"><?= htmlspecialchars($episode_notes['lead']) ?></p>
+        <?php if ($note_moments): ?>
+        <h3>Spring til på YouTube</h3>
+        <ul class="episode-chapters">
+          <?php foreach ($note_moments as $seconds => $label): ?>
+          <li><a href="<?= htmlspecialchars('https://www.youtube.com/watch?v=' . $single['youtube_id'] . '&t=' . $seconds . 's') ?>"><time datetime="PT<?= $seconds ?>S"><?= str_pad(format_duration($seconds), 5, '0', STR_PAD_LEFT) ?></time><span><?= htmlspecialchars($label) ?></span></a></li>
+          <?php endforeach; ?>
+        </ul>
+        <?php endif; ?>
+        <?php if ($note_guide && !empty($episode_notes['next'])): ?>
+        <p class="episode-notes-next"><a href="/guide/<?= htmlspecialchars($episode_notes['guide']) ?>"><?= htmlspecialchars($episode_notes['next']) ?> <span aria-hidden="true">→</span></a></p>
+        <?php endif; ?>
+      </section>
+      <?php endif; ?>
+
       <?php if ($chapters): ?>
       <section class="episode-guide-links" aria-labelledby="chapters-title">
         <h2 id="chapters-title">Kapitler på YouTube</h2>
@@ -2133,7 +2155,7 @@ if ($ld_graph) {
         <div>
           <div class="content-label">Om episoden</div>
           <div class="content">
-            <?php if (!empty($editorial['description'])): ?><p><strong><?= htmlspecialchars($editorial['description']) ?></strong></p><?php endif; ?>
+            <?php if (empty($episode_notes['lead']) && !empty($editorial['description'])): ?><p><strong><?= htmlspecialchars($editorial['description']) ?></strong></p><?php endif; ?>
             <?php
               $has_html = $single['content'] !== '' && $single['content'] !== strip_tags($single['content']);
               if ($has_html) echo sanitize_episode_html($single['content']);

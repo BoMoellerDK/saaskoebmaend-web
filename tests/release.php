@@ -120,6 +120,7 @@ $actual_popular_views = array_map(function ($number) use ($expected_popular) {
 }, $popular_matches[1]);
 check(count($actual_popular_views) === 4 && $actual_popular_views === $expected_popular_views, 'Forsiden viser ikke de fire matchede afsnit med flest visninger fra det gemte YouTube-øjebliksbillede');
 check(strpos($home['body'], 'id="episode-search"') !== false, 'Søgning mangler');
+check(strpos($home['body'], 'href="/assets/icons/podcast-cover-96.png"') !== false, 'Forsiden bruger ikke podcastcoveret som favicon');
 check(strpos($home['body'], '/assets/site-v2.js?v=5') !== false, 'JavaScript mangler');
 check(strpos($home['body'], '</html>') !== false, 'HTML-outputtet er afkortet, sandsynligvis pga. en PHP-fatal');
 
@@ -151,8 +152,18 @@ check(strpos($episode_72['body'], 'VideoObject') !== false, 'Episode 72 mangler 
 check(strpos($episode_72['body'], 'AudioObject') !== false, 'Episode 72 mangler AudioObject-schema');
 check(strpos($episode_72['body'], '</html>') !== false, 'Episodesidens HTML er afkortet');
 
+$episode_12 = request_path('/episode/12-saadan-saelger-man-en-virksomhed-for');
+$notes_dom = new DOMDocument();
+@$notes_dom->loadHTML($episode_12['body']);
+$notes_xpath = new DOMXPath($notes_dom);
+$notes_section = '//section[@id="episode-notes"]';
+check($episode_12['status'] === 200 && $notes_xpath->query($notes_section)->length === 1, 'Episode 12 mangler sine episodenoter');
+check($notes_xpath->query($notes_section . '//time')->length === 3, 'Episode 12 mangler de tre udvalgte kapitler');
+check($notes_xpath->query($notes_section . '//a[@href="/guide/saelg-en-virksomhed"]')->length === 1, 'Episode 12 mangler linket til salgsguiden');
+
 $episode_10 = request_path('/episode/10-update-paa-firmaerne-vi-ringer');
 check($episode_10['status'] === 200, 'Episode 10 svarer ikke 200');
+check(strpos($episode_10['body'], 'id="episode-notes"') === false, 'Episode 10 viser noter uden en redaktionel post');
 check(meta_property($episode_10['body'], 'og:image') === 'https://i.ytimg.com/vi/TAlehw-gM-s/sddefault.jpg', 'Seed-thumbnailen vinder ikke over runtime');
 check(meta_property($episode_10['body'], 'og:image:width') === '640', 'SD-thumbnailen har forkert OG-billedbredde');
 check(meta_property($episode_10['body'], 'og:image:height') === '480', 'SD-thumbnailen har forkert OG-billedhøjde');

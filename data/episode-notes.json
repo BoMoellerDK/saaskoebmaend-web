@@ -1,0 +1,102 @@
+{
+  "https://api.spreaker.com/episode/66180516": {
+    "lead": "Hvad gør en virksomhed klar til salg? Bo og Anders sammenligner deres egne salgsforløb. De går fra den første henvendelse til vilkår som earnout og til de tal, køberen spørger efter.",
+    "guide": "saelg-en-virksomhed",
+    "next": "Hør flere konkrete virksomhedssalg",
+    "moments": {
+      "300": "Hvordan en rådgiver kan finde købere",
+      "540": "Earnout og risikoen ved at være for afhængig af stifteren",
+      "1040": "Tre råd til at gøre virksomheden salgsklar"
+    }
+  },
+  "https://api.spreaker.com/episode/66393918": {
+    "lead": "Kasper Junge fra Dinero fortæller om AI i to daglige arbejdsgange. Først sammenligner han, Bo og Anders værktøjer til at skrive kode. Derefter fortæller Kasper, hvordan Dinero bruger sin vidensbase til at hjælpe kunder.",
+    "guide": "ai-i-saas",
+    "next": "Find flere afsnit om AI i software og support",
+    "moments": {
+      "95": "AI-agenter i kodeeditoren",
+      "1125": "Fra udviklingsværktøjer til kundesupport",
+      "1420": "Sådan bruger Dinero Intercom og sin vidensbase"
+    }
+  },
+  "https://api.spreaker.com/episode/69005169": {
+    "lead": "Hvordan foregår due diligence, når en køber vil se virksomheden efter i sømmene? Peter Engelbrecht tager afsæt i salget af Firmafon og fortæller om datarummet, rådgiverne og arbejdet med at gøre oplysningerne tilgængelige.",
+    "guide": "saelg-en-virksomhed",
+    "next": "Følg hele forløbet omkring et virksomhedssalg",
+    "moments": {
+      "165": "Hvad der skal i datarummet",
+      "525": "Hvilke rådgivere der var med, og hvordan de blev betalt",
+      "885": "Peters skifte fra CEO til coach for andre ledere"
+    }
+  },
+  "a6ccd7a4-84e5-46fc-9818-15cf3311fbcb": {
+    "lead": "De første betalende kunder giver dig også feedback på produktet og prisen. Bo og Anders bruger eksempler fra deres egne lanceringer til at tale om kundeopbygning, betalingsflows og support i den tidlige fase.",
+    "guide": "foerste-saas-kunder",
+    "next": "Find flere konkrete afsnit om de første kunder",
+    "moments": {
+      "939": "Support og kontakt med tidlige kunder",
+      "1581": "Sådan tænker værterne om at bygge en kundebase",
+      "1687": "Brug feedback til at vælge, hvad du bygger næste gang"
+    }
+  },
+  "796d4759-0971-4eda-a1b7-f3a50863e102": {
+    "lead": "David Heinemeier Hansson bruger Basecamp til at gøre to store spørgsmål konkrete: Hvad får man ud af at eje sin egen infrastruktur, og hvad ændrer sig, når AI gør det markant lettere at bygge software?",
+    "guide": "ai-i-saas",
+    "next": "Hør, hvordan andre danske SaaS-folk bruger AI",
+    "moments": {
+      "494": "Hvorfor Basecamp valgte at køre på egne servere",
+      "2711": "Hvad det betyder, når kunderne lettere kan bygge software selv",
+      "3076": "Hvordan Basecamp arbejder med AI"
+    }
+  },
+  "622232dd-9a9e-4a4e-a829-0fb33b439a05": {
+    "lead": "Hvad sker der med jeres SaaS, når I hæver prisen eller giver rabat? Værterne gennemgår konkrete prisvalg og deres konsekvenser for kundernes forventninger, forretningens likviditet og pladsen i markedet.",
+    "guide": "foerste-saas-kunder",
+    "next": "Find flere afsnit om salg, kunder og pris",
+    "moments": {
+      "368": "Hvorfor livstidsbetaling og abonnement giver forskellige forretninger",
+      "544": "Hvad der sker med kundernes forventninger, når prisen ændrer sig",
+      "718": "Sådan tænker værterne om at afprøve priser og rabatter"
+    }
+  },
+  "631e7f4a-1dea-4c62-8024-810e5f0c4100": {
+    "lead": "Niels Hartvig fortæller, hvordan Umbraco voksede fra et hobbyprojekt til en forretning omkring open source. Du kan høre særskilt om de tidlige konsulentindtægter, fællesskabet omkring produktet og den senere beslutning om at sælge.",
+    "guide": "danske-saas-founderhistorier",
+    "next": "Læs videre i guiden til danske founderhistorier",
+    "moments": {
+      "1241": "Hvordan gratis software førte til betalte konsulentopgaver",
+      "2441": "Hvorfor fællesskabet blev en central del af virksomheden",
+      "3564": "Hvad der fik Niels til at overveje et salg"
+    }
+  },
+  "45b5677f-f544-4733-afa3-1e57dca419ef": {
+    "lead": "Hvordan ved du, om din idé er en forretning? Bo og Anders taler om tre signaler: om nogen vil betale, om de faktisk bruger løsningen, og hvad du lærer ved at bygge den sammen med de første kunder.",
+    "guide": "foerste-saas-kunder",
+    "next": "Gå fra validering til dine første kunder",
+    "moments": {
+      "534": "Spring ind, hvor lytterens spørgsmål bliver taget op",
+      "924": "Test efterspørgslen gennem salg og brug",
+      "1243": "Byg med kunderne og brug deres feedback tidligt"
+    }
+  },
+  "9e6d9d54-33fb-4b00-a2a7-400ead767ffa": {
+    "lead": "AI gør det billigere at bygge software. Bo og Anders ser på, hvad det betyder for prispres, hvordan kunder vurderer et SaaS-produkt, og hvor en virksomhed stadig kan skille sig ud.",
+    "guide": "ai-i-saas",
+    "next": "Se flere afsnit om, hvordan AI ændrer SaaS",
+    "moments": {
+      "483": "Hvad billigere udvikling kan gøre ved konkurrence og priser",
+      "963": "Hvordan kunderne vurderer den software, de betaler for",
+      "1076": "Hvordan et SaaS-produkt kan skille sig ud fra konkurrenterne"
+    }
+  },
+  "20b2d328-fff9-4284-b50a-f86a96c46a24": {
+    "lead": "Bo og Anders bruger AI som en del af det daglige arbejde. Anders gennemgår, hvordan han fordeler opgaver til agenter med forskellige roller, og værterne taler om, hvordan de sætter grænser for, hvad agenterne kan gøre selv.",
+    "guide": "ai-i-saas",
+    "next": "Find flere konkrete erfaringer med AI-agenter",
+    "moments": {
+      "265": "Giv agenterne roller og én koordinator",
+      "906": "Sådan går en plan videre til implementering i Conductor",
+      "1629": "Hvor mennesker fortsat holder fast i kontrollen"
+    }
+  }
+}

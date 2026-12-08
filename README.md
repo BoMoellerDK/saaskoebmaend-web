@@ -38,7 +38,7 @@ podcastens RSS-feed, caches og renderes til HTML.
 | `/sitemap.xml` | XML-sitemap (med billed-namespace) |
 | `/llms.txt` | Dynamisk oversigt til AI-/GEO-crawlers (genereres fra feedet) |
 | `/robots.txt` | Statisk fil – tillader søgemaskiner + AI-bots, linker til sitemap |
-| `/favicon.svg` | Statisk SVG-favicon |
+| `/favicon.ico` | Podcastcover som favicon i 16, 32, 48 og 96 px |
 | alt andet | 404-side |
 
 Gamle episode-URL'er bevares: det eksisterende slug-format er uændret, og hvis
@@ -131,14 +131,28 @@ Spotifys eget custom episode-cover eksporteres **ikke** til RSS. Et bestemt
 billede kan fortsat vælges med `$episode_image_overrides` øverst i `index.php`
 (`episodenummer => billed-URL`).
 
+## Episodenoter
+
+`data/episode-notes.json` indeholder redigerede noter, knyttet til feedets
+GUID. `lead` er resuméet, `moments` vælger kapitler efter startsekund, og
+`guide` og `next` angiver guidens slug og linktekst. Kapitlerne på siden
+afgør, hvilke tidslinks der kan vises.
+
+`php scripts/draft-episode-notes.php --limit=10` samler offentlige RSS-tekster,
+kendte YouTube-kapitler og guidehenvisninger til de seneste episoder, der
+mangler noter. Brug `--episode=90` for en bestemt episode eller
+`--feed=data/podcast-rss-fallback.xml` for det lokale RSS-snapshot. Jobbet
+**Forbered episodenoter** kan køres manuelt i GitHub Actions for de sidste
+14 dage. Det gemmer kildematerialet til redigering. Færdige noter lægges ind
+i `data/episode-notes.json` gennem en almindelig kodeændring.
+
 ## Logo og ikoner
 
 Det primære mærke er et sammenflettet sort **S** og orange **K**. Den præcise
 SVG ligger i `public_html/assets/logo-mark.svg` og bruges i headeren.
-`public_html/favicon.svg` er samme mærke til moderne browsere; derudover findes
-en 32×32 ICO/PNG-fallback, et 180×180 Apple touch-ikon og 192/512 PNG-ikoner til
-`site.webmanifest`. Favicon- og headergeometrien er dermed den samme på tværs af
-browserfane, bogmærker, hjemmeskærm og selve websitet.
+Browserfanens favicon bruger podcastens officielle cover fra RSS-feedet i en
+96×96 PNG og en ICO med fire størrelser. Apple touch-ikonet og ikonerne i
+`site.webmanifest` bruger fortsat SK-mærket.
 
 ## Deployment
 
