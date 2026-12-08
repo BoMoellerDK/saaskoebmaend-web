@@ -1,5 +1,6 @@
 {
   "https://api.spreaker.com/episode/66180516": {
+    "updated": "2026-12-08",
     "lead": "Hvad gør en virksomhed klar til salg? Bo og Anders sammenligner deres egne salgsforløb. De går fra den første henvendelse til vilkår som earnout og til de tal, køberen spørger efter.",
     "guide": "saelg-en-virksomhed",
     "next": "Hør flere konkrete virksomhedssalg",
@@ -10,6 +11,7 @@
     }
   },
   "https://api.spreaker.com/episode/66393918": {
+    "updated": "2026-12-08",
     "lead": "Kasper Junge fra Dinero fortæller om AI i to daglige arbejdsgange. Først sammenligner han, Bo og Anders værktøjer til at skrive kode. Derefter fortæller Kasper, hvordan Dinero bruger sin vidensbase til at hjælpe kunder.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i software og support",
@@ -20,6 +22,7 @@
     }
   },
   "https://api.spreaker.com/episode/69005169": {
+    "updated": "2026-12-08",
     "lead": "Hvordan foregår due diligence, når en køber vil se virksomheden efter i sømmene? Peter Engelbrecht tager afsæt i salget af Firmafon og fortæller om datarummet, rådgiverne og arbejdet med at gøre oplysningerne tilgængelige.",
     "guide": "saelg-en-virksomhed",
     "next": "Følg hele forløbet omkring et virksomhedssalg",
@@ -30,6 +33,7 @@
     }
   },
   "a6ccd7a4-84e5-46fc-9818-15cf3311fbcb": {
+    "updated": "2026-12-08",
     "lead": "De første betalende kunder giver dig også feedback på produktet og prisen. Bo og Anders bruger eksempler fra deres egne lanceringer til at tale om kundeopbygning, betalingsflows og support i den tidlige fase.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere konkrete afsnit om de første kunder",
@@ -40,6 +44,7 @@
     }
   },
   "796d4759-0971-4eda-a1b7-f3a50863e102": {
+    "updated": "2026-12-08",
     "lead": "David Heinemeier Hansson bruger Basecamp til at gøre to store spørgsmål konkrete: Hvad får man ud af at eje sin egen infrastruktur, og hvad ændrer sig, når AI gør det markant lettere at bygge software?",
     "guide": "ai-i-saas",
     "next": "Hør, hvordan andre danske SaaS-folk bruger AI",
@@ -50,6 +55,7 @@
     }
   },
   "622232dd-9a9e-4a4e-a829-0fb33b439a05": {
+    "updated": "2026-12-08",
     "lead": "Hvad sker der med jeres SaaS, når I hæver prisen eller giver rabat? Værterne gennemgår konkrete prisvalg og deres konsekvenser for kundernes forventninger, forretningens likviditet og pladsen i markedet.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om salg, kunder og pris",
@@ -60,6 +66,7 @@
     }
   },
   "631e7f4a-1dea-4c62-8024-810e5f0c4100": {
+    "updated": "2026-12-08",
     "lead": "Niels Hartvig fortæller, hvordan Umbraco voksede fra et hobbyprojekt til en forretning omkring open source. Du kan høre særskilt om de tidlige konsulentindtægter, fællesskabet omkring produktet og den senere beslutning om at sælge.",
     "guide": "danske-saas-founderhistorier",
     "next": "Læs videre i guiden til danske founderhistorier",
@@ -70,6 +77,7 @@
     }
   },
   "45b5677f-f544-4733-afa3-1e57dca419ef": {
+    "updated": "2026-12-08",
     "lead": "Hvordan ved du, om din idé er en forretning? Bo og Anders taler om tre signaler: om nogen vil betale, om de faktisk bruger løsningen, og hvad du lærer ved at bygge den sammen med de første kunder.",
     "guide": "foerste-saas-kunder",
     "next": "Gå fra validering til dine første kunder",
@@ -80,6 +88,7 @@
     }
   },
   "9e6d9d54-33fb-4b00-a2a7-400ead767ffa": {
+    "updated": "2026-12-08",
     "lead": "AI gør det billigere at bygge software. Bo og Anders ser på, hvad det betyder for prispres, hvordan kunder vurderer et SaaS-produkt, og hvor en virksomhed stadig kan skille sig ud.",
     "guide": "ai-i-saas",
     "next": "Se flere afsnit om, hvordan AI ændrer SaaS",
@@ -90,6 +99,7 @@
     }
   },
   "20b2d328-fff9-4284-b50a-f86a96c46a24": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders bruger AI som en del af det daglige arbejde. Anders gennemgår, hvordan han fordeler opgaver til agenter med forskellige roller, og værterne taler om, hvordan de sætter grænser for, hvad agenterne kan gøre selv.",
     "guide": "ai-i-saas",
     "next": "Find flere konkrete erfaringer med AI-agenter",
@@ -100,6 +110,7 @@
     }
   },
   "https://api.spreaker.com/episode/65667293": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders bruger salgene af HTML24 og Meebox til at tale om identitet efter et exit. Hør, hvad der sker med hverdagen, når arbejdet pludselig fylder mindre, og hvordan erfaringen påvirker de virksomheder, de bygger bagefter.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -110,6 +121,7 @@
     }
   },
   "https://api.spreaker.com/episode/65667290": {
+    "updated": "2026-12-08",
     "lead": "Hvis kunderne skal kunne købe uden et salgsmøde, skal produktet selv kunne forklare sin værdi. Bo og Anders gennemgår vejen fra SEO og annoncer til selvbetjent onboarding og fortæller, hvorfor de tidligt droppede telefonsalg i Easy Practice.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -120,6 +132,7 @@
     }
   },
   "https://api.spreaker.com/episode/65667291": {
+    "updated": "2026-12-08",
     "lead": "Skildpaddemetoden handler om at bevare handlefriheden, mens en virksomhed vokser. Værterne forbinder løbende forbedringer med tre praktiske valg omkring produktet, likviditeten og den service, som får kunderne til at blive.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -130,6 +143,7 @@
     }
   },
   "https://api.spreaker.com/episode/65667292": {
+    "updated": "2026-12-08",
     "lead": "Et abonnement kan spare udviklingstid og stadig gøre hverdagen mere besværlig. Sammenlign værternes egne værktøjer til drift, udvikling og økonomi, og hør, hvilke opgaver de har valgt at bygge deres egne løsninger til.",
     "moments": {
       "270": "Når købte værktøjer både sparer og koster tid",
@@ -138,6 +152,7 @@
     }
   },
   "https://api.spreaker.com/episode/65703963": {
+    "updated": "2026-12-08",
     "lead": "Anders fortæller, hvordan Herodesk får kunder blandt danske webshops, og hvorfor ansættelserne følger likviditeten. Bo beskriver arbejdet med at flytte Boligforeningsweb mod selvbetjening efter købet.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -148,6 +163,7 @@
     }
   },
   "https://api.spreaker.com/episode/65703964": {
+    "updated": "2026-12-08",
     "lead": "Da Anders ansætter den første udvikler til Herodesk, skal han finde en person, der kan trives i et lille distribueret team. Bo og Anders gennemgår deres forskellige måder at vurdere kandidater på og diskuterer, hvad betegnelsen A-player egentlig dækker.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -158,6 +174,7 @@
     }
   },
   "https://api.spreaker.com/episode/65806676": {
+    "updated": "2026-12-08",
     "lead": "Efter salget af Nodes gik Andreas Green Rasmussen selv venturevejen. Han forklarer, hvordan en fond tænker om risiko og afkast, mens Bo og Anders holder modellen op mod deres egne ønsker om ejerskab og tempo.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -168,6 +185,7 @@
     }
   },
   "https://api.spreaker.com/episode/65806677": {
+    "updated": "2026-12-08",
     "lead": "Kundeservice kan være en af de grunde, kunder vælger og beholder et SaaS-produkt. Bo og Anders taler om, hvor chatbots hjælper, hvordan de håndterer tilbagebetalinger, og hvad kunder mærker, når service får høj prioritet.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -178,6 +196,7 @@
     }
   },
   "https://api.spreaker.com/episode/65806890": {
+    "updated": "2026-12-08",
     "lead": "Hvad får en ejerleder ud af en bestyrelse eller et advisory board? Karsten Madsen fra Morningscore giver sit bud, og værterne sammenligner værdien af kritisk sparring med arbejdet, der går til rapportering.",
     "topics": [
       "Hvad en bestyrelse kan hjælpe en ejerleder med",
@@ -186,6 +205,7 @@
     ]
   },
   "https://api.spreaker.com/episode/66180514": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders åbner budgetterne for deres egne virksomheder og bruger tallene til at diskutere likviditet, onboarding og fastholdelse. Steffen Frølund kommer med sit bud på, hvilke omkostninger der hører med, når man regner på kundeanskaffelse.",
     "topics": [
       "MRR, likviditet og de løbende budgetter",
@@ -194,6 +214,7 @@
     ]
   },
   "https://api.spreaker.com/episode/66180515": {
+    "updated": "2026-12-08",
     "lead": "Fra Eatie til resOS ændrede produktet sig, efterhånden som Bo lærte markedet at kende. Værterne bruger den historie til at sammenligne to måder at komme i gang på, teste problemet tidligt og få den første version ud til betalende kunder.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -204,6 +225,7 @@
     ]
   },
   "https://api.spreaker.com/episode/66393919": {
+    "updated": "2026-12-08",
     "lead": "Kasper Junge fra Dinero tager udgangspunkt i bogføring for at forklare, hvad AI kan løse i et regnskabsprodukt. Han gennemgår klassifikation af transaktioner, mulighederne for rådgivning oven på regnskabsdata og hensynene ved valg af AI-model.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -214,6 +236,7 @@
     }
   },
   "https://api.spreaker.com/episode/66393917": {
+    "updated": "2026-12-08",
     "lead": "Et ønske om en funktion fortæller ikke altid, hvilket problem kunden vil have løst. Emil Højbjerg, Bo og Anders taler om at lære af kundernes behov, prioritere fravalg og bruge kundebesøg til at afprøve en produktidé.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -224,6 +247,7 @@
     }
   },
   "https://api.spreaker.com/episode/66768496": {
+    "updated": "2026-12-08",
     "lead": "Thomas Kjølhede gennemgår forbindelsen mellem den kunde, du vil nå, det du lover på hjemmesiden, og den oplevelse kunden får i prøveperioden. Samtalen giver konkrete steder at se efter, når besøgende falder fra før de får værdi.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -234,6 +258,7 @@
     }
   },
   "https://api.spreaker.com/episode/66768497": {
+    "updated": "2026-12-08",
     "lead": "Kenneth Bo Jensen fra TalentX fortæller, hvordan han bruger talentprofiler sammen med samtaler i en ansættelse. Bo og Anders udforsker, hvorfor en person kan passe til ét team og have det svært i et andet, og hvad det betyder for en founder.",
     "moments": {
       "390": "Mavefornemmelse og data i rekruttering",
@@ -242,6 +267,7 @@
     }
   },
   "https://api.spreaker.com/episode/66768500": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders går gennem et virksomhedskøb fra køberens side. De bruger egne erfaringer til at forklare, hvordan en pris vurderes, hvordan handlen kan finansieres, og hvilket materiale der giver køberen grundlag for en beslutning.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -252,6 +278,7 @@
     }
   },
   "https://api.spreaker.com/episode/66768498": {
+    "updated": "2026-12-08",
     "lead": "Et team kan godt være distribueret og stadig bruge hele dagen på at vente på svar. Værterne bruger deres egne erfaringer til at undersøge, hvem fjernarbejde passer til, og hvordan skriftlig kommunikation og asynkront arbejde ændrer hverdagen.",
     "moments": {
       "215": "Hvem fjernarbejde passer til",
@@ -260,6 +287,7 @@
     }
   },
   "https://api.spreaker.com/episode/67297967": {
+    "updated": "2026-12-08",
     "lead": "I første del fortæller Hans-Kristian Bjerregaard om vejen fra Unisport til Clerk, og hvordan virksomheden voksede til 150 medarbejdere. Historien fører frem til hans beslutning om at overlade direktørrollen til en anden.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -270,6 +298,7 @@
     ]
   },
   "https://api.spreaker.com/episode/67300294": {
+    "updated": "2026-12-08",
     "lead": "Anden del af Clerk-historien handler om, hvad der sker, når en founder overlader driften til andre. Hans-Kristian Bjerregaard og værterne taler om svær delegation, arbejdet med at ændre kurs og de valg, et turnaround kræver.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -280,6 +309,7 @@
     }
   },
   "https://api.spreaker.com/episode/67300334": {
+    "updated": "2026-12-08",
     "lead": "Hans-Kristian Bjerregaard fortæller, hvordan Clerk arbejder efter hans tilbagevenden. Hør, hvad et mindre hold har betydet for kvalitet og indtjening, og hvorfor han vil have ledelsen tæt på arbejdet.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -290,6 +320,7 @@
     }
   },
   "https://api.spreaker.com/episode/67505747": {
+    "updated": "2026-12-08",
     "lead": "Anders gennemgår sammenhængen mellem Herodesks abonnementsindtægter og likviditet, blandt andet når kunder betaler forud. Bo fortæller om udgifter og vækst i Boligforeningsweb og Alunta og om at teste AnyHOA internationalt.",
     "topics": [
       "Abonnementsindtægter, likviditet og årlige forudbetalinger",
@@ -298,6 +329,7 @@
     ]
   },
   "https://api.spreaker.com/episode/67505842": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders beskriver en SEO-model til SaaS, hvor kundetyper, funktioner og integrationer kan få hver sin side. De gennemgår også, hvordan et produkt kan tiltrække links, og hvilke tekniske detaljer der skal fungere, før arbejdet kan bære frugt.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -308,6 +340,7 @@
     ]
   },
   "https://api.spreaker.com/episode/67505841": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders ser tilbage på webbureauårene og taler om, hvad der gjorde det let at arbejde hele tiden. De kobler erfaringerne med lønansvar, risiko og ambitioner til deres senere valg om at bygge virksomheder i et andet tempo.",
     "topics": [
       "Erfaringer fra webbureauårene",
@@ -316,6 +349,7 @@
     ]
   },
   "https://api.spreaker.com/episode/67778736": {
+    "updated": "2026-12-08",
     "lead": "Med Herodesks kundeservice som eksempel forklarer Anders forskellen på en assistent og en agent. Samtalen følger agenten fra produktdata og kontekst til handlinger i webshoppen og beslutningen om, hvornår et menneske skal tage over.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -326,6 +360,7 @@
     }
   },
   "https://api.spreaker.com/episode/67778737": {
+    "updated": "2026-12-08",
     "lead": "Anders overvejer at ansætte sælgere efter at have bygget Herodesk med en mere produktdrevet tilgang. Værterne regner på, hvornår kundernes levetid kan bære omkostningen, og hvad outbound kan tilføje til eksisterende salg.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -336,6 +371,7 @@
     }
   },
   "https://api.spreaker.com/episode/67778738": {
+    "updated": "2026-12-08",
     "lead": "Et lytterspørgsmål om salgstragten bliver til en samtale om, hvornår nye leads gør en forskel, og hvornår den eksisterende konvertering fortjener opmærksomheden. Bo og Anders sammenligner også abonnementspriser med betaling pr. løst AI-opgave.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -346,6 +382,7 @@
     }
   },
   "https://api.spreaker.com/episode/68089031": {
+    "updated": "2026-12-08",
     "lead": "Hvad kræver det at starte uden venturepenge? Ud fra et lytterspørgsmål sammenligner Bo og Anders sideprojektet med springet på fuld tid, og ser på muligheder som forudbetaling, kassekredit og banklån.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -356,6 +393,7 @@
     }
   },
   "https://api.spreaker.com/episode/68089063": {
+    "updated": "2026-12-08",
     "lead": "Et lytterspørgsmål får Bo og Anders til at undersøge, hvilke SaaS-produkter AI presser, og hvilke der kan blive stærkere. Undervejs deler de også overvejelser om at finansiere et arrangement og om at holde øje med likviditeten.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -366,6 +404,7 @@
     }
   },
   "https://api.spreaker.com/episode/68225122": {
+    "updated": "2026-12-08",
     "lead": "Revisor Mikkel Hede Olsen fra Deloitte forklarer begreberne bag aktivering og afskrivning af softwareudvikling. Samtalen giver eksempler på, hvordan udviklingsarbejde kan påvirke regnskabet, og hvorfor skattekredit kan have betydning for likviditeten.",
     "moments": {
       "370": "Hvad aktivering og afskrivning betyder",
@@ -374,6 +413,7 @@
     }
   },
   "https://api.spreaker.com/episode/68225124": {
+    "updated": "2026-12-08",
     "lead": "Ved lanceringen af Alunta fortæller Bo, hvorfor abonnementer og bogføring gav ham lyst til at bygge et værktøj. Samtalen går fra betaling og målgruppe til, hvad den første version skal kunne, og hvordan kunder kan finde den.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -384,6 +424,7 @@
     }
   },
   "https://api.spreaker.com/episode/68225123": {
+    "updated": "2026-12-08",
     "lead": "Bo forklarer, hvad han vil med Langsom, og hvordan flere mindre produkter og opkøb kan hænge sammen. Anders og Bo diskuterer, hvornår tålmodighed giver plads til bedre beslutninger, og hvornår en skarp deadline er det rigtige.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -394,6 +435,7 @@
     }
   },
   "https://api.spreaker.com/episode/68298451": {
+    "updated": "2026-12-08",
     "lead": "Lasse Schou Holbøll fortæller, hvordan et bureau blev den økonomiske motor bag Soundvenue, og hvordan vækst samtidig gjorde driften sårbar. Hør første del af historien om betalinger, løn og konkursen, der ændrede hans måde at bygge på.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -404,6 +446,7 @@
     }
   },
   "https://api.spreaker.com/episode/68298450": {
+    "updated": "2026-12-08",
     "lead": "Efter konkursen valgte Lasse Schou Holbøll at bygge Mouseflow med fokus på gentagne indtægter. Han fortæller om de første kunder, salget gennem en rådgiver og hvordan hverdagen så ud bagefter.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -414,6 +457,7 @@
     }
   },
   "https://api.spreaker.com/episode/68717518": {
+    "updated": "2026-12-08",
     "lead": "Søren Guldager fortæller, hvordan en idé fra skoletiden blev til SMS-platformen inMobile. Hør, hvordan de første kunder kom ind, hvad selvbetjening gjorde ved driften, og hvordan faste abonnementsindtægter gav plads til at vokse.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -424,6 +468,7 @@
     }
   },
   "https://api.spreaker.com/episode/68717519": {
+    "updated": "2026-12-08",
     "lead": "Anders lægger en plan for at investere flere penge i Herodesk og forklarer, hvorfor likviditeten kommer først i regnestykket. Hør, hvad han vil bruge på outbound, udvikling og lokale integrationer, og hvorfor selvbetjening stadig spiller en rolle.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -434,6 +479,7 @@
     }
   },
   "https://api.spreaker.com/episode/68987999": {
+    "updated": "2026-12-08",
     "lead": "Nicolai Høeg Pedersen tager lytteren tilbage til de første webprojekter før DynamicWeb. En tidlig kunde, ønsket om et CMS og et partnernetværk blandt trykkerier giver tre indgange til historien om, hvordan forretningen opstod.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -444,6 +490,7 @@
     }
   },
   "https://api.spreaker.com/episode/68987998": {
+    "updated": "2026-12-08",
     "lead": "I anden del følger Nicolai Høeg Pedersen DynamicWeb fra hosting og opkøb gennem finanskrisen. Hør, hvorfor fokus flyttede sig mod e-handel, og hvad der lå bag beslutningen om at sælge.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -454,6 +501,7 @@
     }
   },
   "https://api.spreaker.com/episode/68988239": {
+    "updated": "2026-12-08",
     "lead": "Bo giver en status på blandt andet Boligforeningsweb, Alunta og PingPuffin. Anders spørger ind til, hvordan Bo holder styr på flere spor, fra Google Ads til udvikling i Cursor og gennemgang af ændringer.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -464,6 +512,7 @@
     }
   },
   "https://api.spreaker.com/episode/69005035": {
+    "updated": "2026-12-08",
     "lead": "Peter Engelbrecht fortæller, hvordan Firmafon byggede en skybaseret telefonløsning til virksomheder. Første del følger forretningen fra produkt og kundefastholdelse frem til starten på salgsforløbet med TDC.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -474,6 +523,7 @@
     }
   },
   "https://api.spreaker.com/episode/69368585": {
+    "updated": "2026-12-08",
     "lead": "Steffen Hedebrandt fortæller, hvordan Dreamdata greb sin kapitalrejsning an. Han går gennem arbejdet med pitch og investormøder, forklarer hvordan runderne hænger sammen og fortæller, hvad pengene skal bruges til.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -484,6 +534,7 @@
     }
   },
   "https://api.spreaker.com/episode/69368587": {
+    "updated": "2026-12-08",
     "lead": "Med dansktechstack.dk som afsæt spørger Bo og Anders, hvad det vil sige at vælge dansk software. De sammenligner ejerskab, hosting og kontrol over data og ser på, hvorfor det kan være svært at skifte en stor leverandør ud.",
     "moments": {
       "334": "Idéen bag dansktechstack.dk",
@@ -492,6 +543,7 @@
     }
   },
   "https://api.spreaker.com/episode/69368586": {
+    "updated": "2026-12-08",
     "lead": "Et virksomhedsnavn skal ofte fungere både i tale, på et domæne og på tværs af lande. Bo og Anders deler eksempler fra egne navnevalg og diskuterer, hvornår det er værd at betale for et bestemt domæne.",
     "moments": {
       "165": "Fra domænekøb til firmanavn",
@@ -500,6 +552,7 @@
     }
   },
   "04b99373-c375-44c0-a79c-26d5fcb9df94": {
+    "updated": "2026-12-08",
     "lead": "Mogens Møller solgte Sleeknote til Drip og begyndte senere at undersøge, om han kunne få sit gamle produkt tilbage. Det førte til en samtale om at købe hele Drip og finde de ejere og den finansiering, der kunne få handlen til at fungere.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -510,6 +563,7 @@
     }
   },
   "0e7e4732-7020-4ff6-8960-252831b30855": {
+    "updated": "2026-12-08",
     "lead": "Mogens Møller fortæller, hvordan stifterne af Sleeknote besluttede sig for et salg, og hvad de lærte af due diligence. Han giver også sit perspektiv på at fortsætte som leder under de nye ejere.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -520,6 +574,7 @@
     }
   },
   "72c42658-3022-4c91-aaa6-6376387d0d9f": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders taler om at drive virksomhed samtidig med, at familien har brug for ens tid. De bruger erfaringer fra deres egen hverdag til at diskutere, hvordan fleksibilitet, forventninger og prioritering spiller sammen.",
     "moments": {
       "367": "At prioritere tid og opgaver",
@@ -528,6 +583,7 @@
     }
   },
   "cb06819c-e43b-4940-90db-1b83656c869c": {
+    "updated": "2026-12-08",
     "lead": "En SaaS kan være stabil for kunderne, når serverne fungerer, data kan gendannes, og nye brugere kan komme i gang. Værterne går gennem deres valg om hosting, backup og onboarding og forklarer, hvor kundeservice passer ind.",
     "moments": {
       "567": "Valg af server og konfiguration",
@@ -536,6 +592,7 @@
     }
   },
   "125b30ad-a4bd-4087-b2ae-29c5d3067d39": {
+    "updated": "2026-12-08",
     "lead": "Steffen Frølund fra Liberal Alliance forklarer sit syn på formueskat i samtale med Bo og Anders. Afsnittet handler om politiske prioriteringer, værdiansættelse af virksomheder og Frølunds erfaringer med at arbejde som politiker.",
     "moments": {
       "178": "Frølunds syn på formueskat",
@@ -544,6 +601,7 @@
     }
   },
   "b603fffa-31aa-4190-a9a8-a822bbfd3d44": {
+    "updated": "2026-12-08",
     "lead": "Halfdan Timm fortæller, hvordan AI ændrer arbejdet i marketingbureauer, og hvorfor distribution stadig optager ham. Hør, hvordan han vil prioritere markedsføringen, når det bliver hurtigere for alle at producere indhold.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -554,6 +612,7 @@
     }
   },
   "7c15de3f-5e43-41ab-8bfc-378a8047657b": {
+    "updated": "2026-12-08",
     "lead": "Martin Thorborg bruger Dinero og egne erfaringer som afsæt for sit syn på dansk iværksætteri. Samtalen går fra AI i kundeservice til likviditet i en krise og spørgsmålet om, hvorfor danske stiftere vælger at sælge.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -564,6 +623,7 @@
     }
   },
   "6334c640-f578-4494-8830-5b13c9098930": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders diskuterer, hvordan man afprøver et nyt land, inden man binder sig til en dyr lancering. De deler erfaringer med lokale krav og ser på plugins og markedspladser som en måde at nå kunder, der allerede bruger et andet produkt.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -574,6 +634,7 @@
     }
   },
   "63c78e25-bdeb-4844-baf0-75c2cfa01aa1": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders fortæller, hvordan AI-agenter har flyttet deres egen tid fra at skrive kode til at planlægge, teste og gennemgå ændringer. De gennemgår også, hvilke beslutninger de fortsat tager selv.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -584,6 +645,7 @@
     }
   },
   "0b091078-2712-4720-b223-346a072e4844": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders undersøger, hvordan kortsigtede mål kan påvirke teamkultur, salg og kundeservice. Eksemplerne kredser om, hvordan en virksomhed kan indrette sig, så kundernes interesser og den daglige drift trækker i samme retning.",
     "moments": {
       "540": "Hvordan tidshorisonten påvirker en beslutning",
@@ -592,6 +654,7 @@
     }
   },
   "b3a9fb50-7fcc-40c9-8486-b3c2ed0a9b81": {
+    "updated": "2026-12-08",
     "lead": "Drømmen om passiv indkomst får Bo og Anders til at tale om, hvad økonomisk uafhængighed betyder for dem. De forbinder penge og løbende indtægter med valget af ambitioner og den type arbejde, de faktisk vil bruge tiden på.",
     "moments": {
       "360": "Hvordan passiv indkomst ser ud i praksis",
@@ -600,6 +663,7 @@
     }
   },
   "ae593da1-9e13-4cfe-a70d-34d82912803a": {
+    "updated": "2026-12-08",
     "lead": "Werner Valeur fortæller, hvordan han organiserer arbejdet på tværs af mange virksomheder. Samtalen handler om at finde folk, der vil tage ansvar, hvad tidligere succeser kan åbne af døre, og hvad tillid betyder, når man bygger sammen.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -610,6 +674,7 @@
     }
   },
   "3b985ea4-6c4f-4518-9282-f4c8b07f9de4": {
+    "updated": "2026-12-08",
     "lead": "Niklas Stephenson og Peter Suhm fortæller om idéen bag Phone.inc, og hvorfor de tænker internationalt fra starten. De diskuterer også, hvordan stifternes egen synlighed og åbenhed om arbejdet kan være med til at finde et publikum.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -620,6 +685,7 @@
     }
   },
   "908159ae-1574-4437-b62e-c2a4b3c568a7": {
+    "updated": "2026-12-08",
     "lead": "Sebastian Duus fortæller om vejen til at stifte Upteko. Samtalen handler om rammerne for at drive en dansk dronevirksomhed, forsvarsmarkedet og mulighederne for en europæisk industri.",
     "moments": {
       "183": "Sebastian Duus’ vej til Upteko",
@@ -628,6 +694,7 @@
     }
   },
   "fe860697-d22c-4c67-b2c7-0cccd541f760": {
+    "updated": "2026-12-08",
     "lead": "Jesper Hougaard bruger poker, bordtennis og racketlon til at forklare, hvordan han lærer og vurderer sine beslutninger. Samtalen trækker tråde til iværksætteri, hvor resultatet af én beslutning heller ikke altid siger, om den var god.",
     "moments": {
       "546": "Jesper Hougaards tilgang til at lære",
@@ -636,6 +703,7 @@
     }
   },
   "30551974-804d-42d1-8c8b-285709ae017f": {
+    "updated": "2026-12-08",
     "lead": "Anders eksperimenterer med at køre åbne sprogmodeller lokalt og fortæller, hvor hardware og drift begynder at fylde. Bo og Anders giver også en status på deres virksomheder og diskuterer produktdrevet salg over for en mere opsøgende tilgang.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -646,6 +714,7 @@
     }
   },
   "d400e277-09b2-44d9-9f6c-6304810cffa6": {
+    "updated": "2026-12-08",
     "lead": "Stefan Rosenlund fortæller, hvordan en bootstrappet hostingforretning voksede frem mod et salg. Han deler bagefter sin erfaring med opkøb og med arbejdet, der følger, når flere forskellige virksomheder skal fungere sammen.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -656,6 +725,7 @@
     }
   },
   "61e2444f-08bc-4664-a9ef-ade9db133545": {
+    "updated": "2026-12-08",
     "lead": "Anders viser, hvad han skal tage stilling til for at køre en sprogmodel selv. Hør om valget af hardware, hvordan han vurderer modellernes svar, og hvilke udgifter og datahensyn der fylder i forhold til en købt tjeneste.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -666,6 +736,7 @@
     }
   },
   "b9ae97aa-a1d7-473f-bcfa-fe1da3fa3d95": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders går gennem deres egne arbejdsdage og sammenligner, hvordan de sætter tid af til koncentreret arbejde, teamet og familien. De taler også om, hvordan de opdager, hvilke opgaver der fortjener deres tid.",
     "moments": {
       "176": "Sådan planlægger de hverdagen",
@@ -674,6 +745,7 @@
     }
   },
   "923c831d-f764-40ff-a1e1-2e92337cdc6a": {
+    "updated": "2026-12-08",
     "lead": "Emil Falk Knudsen fortæller om vejen fra praktikant til direktør for resOS. Hør, hvordan restaurantbookingen gik fra Eatie til sin egen forretning, og hvad selvbetjening og onboarding betyder, når kunderne sidder i mange lande.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -684,6 +756,7 @@
     }
   },
   "01958a3f-9fca-4d3f-86aa-b0beb7d1b2d7": {
+    "updated": "2026-12-08",
     "lead": "Personlig service gør det lettere at lære en kunde at kende, men kan også binde mange timer i driften. Bo og Anders taler om at bruge kundebesøg til at finde mønstre og om at bygge processer, så nye kunder kræver mindre manuelt arbejde.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -694,6 +767,7 @@
     }
   },
   "fb4ba353-af12-45e6-806f-4a0dc3d78a6e": {
+    "updated": "2026-12-08",
     "lead": "Anders fortæller om at føle sig fanget i Meebox, og værterne diskuterer, hvad man kan gøre, når energien forsvinder. Hør forskellige veje videre, fra et nyt projekt til at sælge en andel og dele risikoen.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -704,6 +778,7 @@
     }
   },
   "f8cabdac-e53a-4bd1-8b29-c92016073f6e": {
+    "updated": "2026-12-08",
     "lead": "Kasper Junge taler med Bo og Anders om at indføre AI-agenter i et udviklingsteam. De deler eksempler på delegation og diskuterer, hvordan man organiserer ansvar, gennemgang og sikkerhed, når agenter bidrager til koden.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -714,6 +789,7 @@
     }
   },
   "3ce2729b-e55d-4591-8d6c-ce4f4caab467": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders bruger deres egne erfaringer til at tale om salg og netværk som introvert. De ser på, hvornår betalt markedsføring kan klare en del af arbejdet, og hvornår et direkte kundekald stadig er tiden værd.",
     "guide": "foerste-saas-kunder",
     "next": "Find flere afsnit om at få SaaS-kunder",
@@ -724,6 +800,7 @@
     }
   },
   "ef8f3adb-26ab-4be6-88fe-a1e8413aac4c": {
+    "updated": "2026-12-08",
     "lead": "En ejerandel kan betale for kapital eller give en medarbejder del i værdien, der bliver skabt. Bo og Anders diskuterer, hvordan man vurderer andelens størrelse, og hvad man vil kunne bestemme om virksomheden senere.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -734,6 +811,7 @@
     }
   },
   "a541d750-d0ee-4d62-bcd3-11f1f393707e": {
+    "updated": "2026-12-08",
     "lead": "Bo interviewer Anders om de tidlige projekter, der førte til livet som softwareiværksætter. Hør om gamingservere, købet af cloud.dk og hvordan mange års hostingdrift har præget hans blik på pålidelighed.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -744,6 +822,7 @@
     }
   },
   "b68ba2eb-5842-4a06-a17d-a87c7b7b5f69": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders har i årevis bygget hjemmesider med WordPress. De sammenligner det med deres nyere arbejde med AI-agenter og statiske filer, blandt andet på Herodesks site, ved Aluntas migrering og i udgivelsen af podcasten.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -754,6 +833,7 @@
     }
   },
   "1b7993be-50aa-465a-a42c-58e0d70aa3a1": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders gør status på, hvad der får kunder ind, og hvad der får dem til at blive. Bo fortæller om samarbejdet med administratorer og vejen fra gratis til betalt i Alunta, mens samtalen sætter kundetilfredshed i sammenhæng med langsom vækst.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -764,6 +844,7 @@
     }
   },
   "83268840-9cc3-4938-9dc3-38ee4bf63d1c": {
+    "updated": "2026-12-08",
     "lead": "Niels Hartvig fortæller, hvordan han bruger AI i sit arbejde efter Umbraco. Eksemplerne spænder fra indhold i flade filer og automatisk fejlrapportering til opmåling og tilbudsgivning i produktet Irene.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -774,6 +855,7 @@
     }
   },
   "061fa050-3346-45ef-86cd-87023b4f4944": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders giver en status på, hvor meget arbejde de kan give til AI-agenter. De taler om modelpriser, hvordan agenter spiller sammen med eksisterende systemer, og hvor de stadig bruger tid på at opdage og rette fejl.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -784,6 +866,7 @@
     ]
   },
   "0e351075-89dd-4213-bbf4-c1a41f1fd77d": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders sammenligner, hvordan det føles efter et salg, når ens arbejde, rolle og fællesskab ændrer sig. Samtalen handler om at finde mening i hverdagen, efter at et mål, man har arbejdet længe mod, er nået.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -794,6 +877,7 @@
     }
   },
   "41a858f4-5ba4-474c-acc4-1bf8c7510481": {
+    "updated": "2026-12-08",
     "lead": "Louise Gravgaard Møller fortæller om springet fra corporate finance til Ekstern CFO. Hør, hvordan tillid og anbefalinger hjalp hende med at få kunder, og hvad hun lærte om delegation, da virksomheden skulle fungere under barsel.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -804,6 +888,7 @@
     }
   },
   "a3694519-0fcf-466e-a31f-14118cb7b4a5": {
+    "updated": "2026-12-08",
     "lead": "Bo fortæller, hvordan han og hans partnere i Langsom købte aktiverne bag trivselsværktøjet Zoios fra et konkursbo. Samtalen handler om overtagelsen, hvordan man holder driften i gang, og hvad de vil bygge videre på.",
     "guide": "saelg-en-virksomhed",
     "next": "Find flere afsnit om virksomhedssalg",
@@ -814,6 +899,7 @@
     }
   },
   "d76750ba-82f2-4385-96e4-21a560387901": {
+    "updated": "2026-12-08",
     "lead": "Anders bruger Herodesk til at forklare, hvilken type forretning han vil bygge. Hør om styring af finansiering og vækst, planen om at arbejde internationalt og hvad kunderne har sagt til AI i produktet.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -824,6 +910,7 @@
     }
   },
   "6e3d8342-f22a-45ff-9a97-b8dc4ead7cf3": {
+    "updated": "2026-12-08",
     "lead": "Anders interviewer Bo om vejen fra hjemmesider i Bryrup til HTML24 og Langsom. Bo fortæller, hvad han lærte om salg og likviditet under bureauårene, og hvorfor han senere valgte at bygge flere produkter i et langsommere tempo.",
     "guide": "danske-saas-founderhistorier",
     "next": "Hør flere danske founderhistorier",
@@ -834,6 +921,7 @@
     }
   },
   "383324ef-fe38-4dc5-9812-b5a71dc3b9df": {
+    "updated": "2026-12-08",
     "lead": "En prototype kan bygges hurtigt med AI, men et produkt til mange kunder skal også kunne driftes og ændres over tid. Bo og Anders taler om, hvad kunderne betaler for, og hvorfor arkitektur og valg af funktioner stadig betyder noget.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
@@ -844,6 +932,7 @@
     }
   },
   "15e65da7-6ecf-4186-bae6-f70683c90f66": {
+    "updated": "2026-12-08",
     "lead": "Bo og Anders ser på, hvad iværksætterlivet har kostet dem i tid og handlefrihed, og hvorfor de stadig vælger det. De diskuterer, hvordan en medstifter kan gøre hverdagen mindre sårbar, og hvad en langsommere vækst kan give plads til.",
     "moments": {
       "595": "Hvad iværksætterlivet kan koste i tid",
@@ -852,12 +941,13 @@
     }
   },
   "44843dfe-b2bc-45d4-86f8-9452514d24bb": {
+    "updated": "2026-12-08",
     "lead": "Karsten Madsen fortæller, hvorfor Morningscore begyndte at sælge hjælp til at gennemføre SEO-arbejdet. Hør, hvordan teamet indrettede den nye service, hvad software stadig gør for kunderne, og hvordan skiftet kan påvirke likviditeten.",
     "guide": "ai-i-saas",
     "next": "Find flere afsnit om AI i SaaS",
     "moments": {
       "373": "Fra Journey til Momentum: tre måder at få SEO-hjælp",
-      "1611": "Morningscore udfører SEO-arbejdet sammen med kunden",
+      "1611": "Morningscore udfører SEO-arbejdet for kunden",
       "1801": "Hvordan service kan påvirke vækst og likviditet"
     }
   }

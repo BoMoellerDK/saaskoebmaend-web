@@ -1,8 +1,9 @@
 RewriteEngine On
 
-# Saml www og hoveddomænet. Apache bevarer query-strengen.
+# Saml www og hoveddomænet. Bevar den kodede sti og query-strengen.
 RewriteCond %{HTTP_HOST} ^www\.xn--saaskbmnd-m3a9q\.dk(?::[0-9]+)?$ [NC]
-RewriteRule ^ https://xn--saaskbmnd-m3a9q.dk%{REQUEST_URI} [R=301,L,NE]
+RewriteCond %{THE_REQUEST} "^\S+\s+(/[^?\s]*)"
+RewriteRule ^ https://xn--saaskbmnd-m3a9q.dk%1 [R=301,L,NE]
 
 # Komprimér tekst-assets og cache versionsstyrede statiske filer. HTML og RSS
 # forbliver dynamiske, mens CSS/JS/favicon kan genbruges af browseren.

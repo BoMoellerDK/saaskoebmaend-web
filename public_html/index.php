@@ -302,7 +302,7 @@ function render_episode_description($html) {
     $plain = strip_tags($html);
     if ($plain === $html || !class_exists('DOMDocument')) {
         $plain = html_entity_decode($plain, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        $plain = preg_replace('/\R(?:\h*\R)+/u', "\n", trim($plain));
+        $plain = preg_replace('/\R(?:[\h\x{200B}\x{FEFF}]*\R)+/u', "\n", trim($plain));
         return nl2br(htmlspecialchars($plain, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
     }
 
@@ -356,20 +356,29 @@ function render_episode_description($html) {
     }
 
     $blocks = ['p', 'ul', 'ol', 'li', 'blockquote', 'h2', 'h3', 'h4', 'pre'];
-    $after_break = false;
+    $start_of_block = true;
+    $pending_break = null;
     foreach ($xpath->query('.//node()[not(ancestor::pre)]', $wrap) as $node) {
         if ($node->nodeName === 'br') {
-            if ($after_break) $node->parentNode->removeChild($node);
-            $after_break = true;
-        } elseif (in_array($node->nodeName, $blocks, true) ||
-            ($node instanceof DOMText && !preg_match($blank, $node->textContent))) {
-            $after_break = false;
+            if ($start_of_block || $pending_break) $node->parentNode->removeChild($node);
+            else $pending_break = $node;
+        } elseif (in_array($node->nodeName, $blocks, true)) {
+            if ($pending_break) $pending_break->parentNode->removeChild($pending_break);
+            $pending_break = null;
+            $start_of_block = true;
+        } elseif ($node instanceof DOMText && !preg_match($blank, $node->textContent)) {
+            $pending_break = null;
+            $start_of_block = false;
         }
     }
+    if ($pending_break) $pending_break->parentNode->removeChild($pending_break);
 
     $out = '';
     foreach ($wrap->childNodes as $c) $out .= $doc->saveHTML($c);
     return $out;
+}
+function read_episode_notes() {
+    return json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/episode-notes.json'), true) ?? [];
 }
 // Fjern tomme felter (null, '', []) rekursivt fra et JSON-LD-træ
 function ld_clean($v) {
@@ -1266,6 +1275,7 @@ if ($request_uri !== '/' && substr($request_uri, -1) === '/') {
 if (preg_match('#^/sitemap\.xml$#', $request_uri)) {
     header('Content-Type: application/xml; charset=UTF-8');
     $base = rtrim($site_url, '/');
+    $notes_by_guid = read_episode_notes();
     $latest_iso = '';
     foreach ($episodes as $ep) {
         if ($ep['date_iso'] && $ep['date_iso'] > $latest_iso) $latest_iso = $ep['date_iso'];
@@ -1304,10 +1314,10 @@ if (preg_match('#^/sitemap\.xml$#', $request_uri)) {
 
     foreach ($episodes as $ep) {
         $loc = $base . '/episode/' . rawurlencode($ep['slug']);
-        $lastmod = $ep['date_iso'] ?: $latest_iso;
+        $lastmod = max($ep['date_iso'], $notes_by_guid[$ep['guid']]['updated'] ?? '');
         echo '  <url>' . "\n";
         echo '    <loc>' . htmlspecialchars($loc, ENT_XML1) . '</loc>' . "\n";
-        echo '    <lastmod>' . htmlspecialchars($lastmod) . '</lastmod>' . "\n";
+        if ($lastmod !== '') echo '    <lastmod>' . htmlspecialchars($lastmod) . '</lastmod>' . "\n";
         echo '    <changefreq>monthly</changefreq>' . "\n";
         echo '    <priority>0.8</priority>' . "\n";
         $sitemap_image = $ep['youtube_thumbnail'] ?: $ep['image'];
@@ -1465,7 +1475,7 @@ if ($is_single) {
             $chapters = $youtube_chapters[$single['youtube_id']] ?? [];
         }
     }
-    $notes_by_guid = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/episode-notes.json'), true);
+    $notes_by_guid = read_episode_notes();
     $episode_notes = $notes_by_guid[$single['guid']] ?? [];
     $note_moments = array_intersect_key($episode_notes['moments'] ?? [], $chapters);
     $note_topics = $episode_notes['topics'] ?? array_values($episode_notes['moments'] ?? []);

@@ -191,6 +191,11 @@ foreach (['/e/72', $episode_path . '/', '/episode/72-tidligere-titel'] as $redir
 
 $sitemap = request_path('/sitemap.xml');
 check($sitemap['status'] === 200, 'Sitemap svarer ikke 200');
+$sitemap_xml = simplexml_load_string($sitemap['body']);
+$sitemap_dates = [];
+foreach ($sitemap_xml->url as $entry) {
+    $sitemap_dates[(string)$entry->loc] = (string)$entry->lastmod;
+}
 $sitemap_urls = [];
 preg_match_all('#<loc>([^<]+)</loc>#', $sitemap['body'], $sitemap_matches);
 $sitemap_urls = $sitemap_matches[1];
@@ -248,6 +253,9 @@ foreach ($episode_urls as $episode_url) {
     $notes = $approved_notes[$expected['guid'] ?? ''] ?? [];
     if ($notes) {
         check(strpos($episode['body'], htmlspecialchars($notes['lead'])) !== false, $path . ' mangler sit godkendte resumé');
+    }
+    if (!empty($notes['updated'])) {
+        check(($sitemap_dates[$episode_url] ?? '') >= $notes['updated'], $path . ' mangler redaktionsdato i sitemap');
     }
     $rendered_og_titles[] = $og_title;
     $rendered_og_images[] = $og_image;

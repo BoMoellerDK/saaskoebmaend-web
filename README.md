@@ -137,15 +137,17 @@ billede kan fortsat vælges med `$episode_image_overrides` øverst i `index.php`
 GUID. `lead` er resuméet, `moments` vælger kapitler efter startsekund, og
 `topics` giver en emneliste til afsnit uden brugbare tidskoder. De
 valgfrie felter `guide` og `next` angiver guidens slug og linktekst.
+Brug `updated` (ÅÅÅÅ-MM-DD) til datoen for en væsentlig redaktionel ændring,
+så episodens `lastmod` i sitemap afspejler den.
 
 `php scripts/draft-episode-notes.php --limit=10` samler offentlige RSS-tekster,
-kendte YouTube-kapitler og guidehenvisninger til de seneste episoder, der
-mangler noter. Brug `--episode=90` for en bestemt episode eller
-`--feed=data/podcast-rss-fallback.xml` for det lokale RSS-snapshot. Jobbet
-**Forbered episodenoter** kører mandag morgen på GitHubs standardbranch og
-kan også startes manuelt. Det gennemgår de sidste 14 dage og gemmer nyt
-kildemateriale til redigering. Færdige noter lægges ind i
-`data/episode-notes.json` gennem en almindelig kodeændring.
+YouTube-kapitler og kendte guidehenvisninger til de seneste episoder, der
+mangler noter. For nye episoder bruger scriptet sitets offentlige videomatch
+og leder efter tidskoder i YouTubes videobeskrivelse. Brug `--episode=90`
+for en bestemt episode eller `--feed=data/podcast-rss-fallback.xml` for det
+lokale RSS-snapshot. Jobbet **Forbered episodenoter** kører mandag morgen på
+GitHubs standardbranch og kan også startes manuelt. Færdige noter og
+eventuelle nye kapitler godkendes gennem en almindelig kodeændring.
 
 ## Logo og ikoner
 
