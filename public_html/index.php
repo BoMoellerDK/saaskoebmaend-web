@@ -1952,7 +1952,7 @@ if ($ld_graph) {
   <?php if (!$is_404): ?>
   <header class="site-header">
     <a class="brand" href="/" aria-label="SaaS Købmænd – forside">
-      <img class="brand-mark" src="/assets/logo-mark.svg" width="42" height="42" alt="">
+      <img class="brand-mark" src="/assets/icons/podcast-cover-96.png" width="42" height="42" alt="">
       <span>SaaS Købmænd</span>
     </a>
     <nav class="site-nav" aria-label="Hovednavigation">
