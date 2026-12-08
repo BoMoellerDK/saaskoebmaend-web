@@ -71,6 +71,7 @@ jobs:
             **/.git*/**
             .github/**
             .context/**
+            scripts/**
             tests/**
             **/.DS_Store
             README.md

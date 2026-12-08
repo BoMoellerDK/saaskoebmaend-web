@@ -24,6 +24,20 @@ function rss_test_check($condition, $message) {
     if (!$condition) throw new RuntimeException($message);
 }
 
+$plain_description = render_episode_description("Første &amp; bedste\r\n\t\r\nNæste\n&#x200B;\nSidste");
+rss_test_check($plain_description === "Første &amp; bedste<br />\nNæste<br />\nSidste", 'Plain RSS descriptions retain blank lines');
+
+$html_description = render_episode_description(
+    '<p>Første</p><p><br></p><p><strong>&nbsp;</strong></p>'
+    . '<p>Andet<br> <em><br></em><a href="https://example.com/">Link</a></p>'
+    . "<pre>før\n\nefter</pre>"
+);
+rss_test_check(substr_count($html_description, '<p>') === 2, 'HTML RSS descriptions retain empty paragraphs');
+rss_test_check(substr_count($html_description, '<br>') === 1, 'HTML RSS descriptions retain duplicate line breaks');
+rss_test_check(strpos($html_description, '<a href="https://example.com/"') !== false, 'HTML RSS descriptions lose links');
+rss_test_check(strpos($html_description, "<pre>før\n\nefter</pre>") !== false, 'HTML RSS descriptions lose preformatted spacing');
+rss_test_check(render_episode_description('<p>Første<br></p><p><br>Andet</p>') === '<p>Første</p><p>Andet</p>', 'HTML RSS descriptions retain breaks at paragraph boundaries');
+
 // Check both seasons, the Mondays after clock changes, and server timezones.
 foreach (['UTC', 'America/New_York'] as $server_zone) {
     date_default_timezone_set($server_zone);

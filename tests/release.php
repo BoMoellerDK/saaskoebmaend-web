@@ -27,6 +27,7 @@ if ($snapshot) {
             $rss_image = (string)($item_image_attributes['href'] ?? $rss_image);
         }
         $expected_episodes[$episode_number] = [
+            'guid' => (string)$item->guid,
             'title' => (string)$item->title . ' – SaaS Købmænd',
             'image' => isset($seed_episodes[(string)$episode_number]['thumbnail'])
                 ? $seed_episodes[(string)$episode_number]['thumbnail']
@@ -120,10 +121,11 @@ $actual_popular_views = array_map(function ($number) use ($expected_popular) {
 }, $popular_matches[1]);
 check(count($actual_popular_views) === 4 && $actual_popular_views === $expected_popular_views, 'Forsiden viser ikke de fire matchede afsnit med flest visninger fra det gemte YouTube-øjebliksbillede');
 check(strpos($home['body'], 'id="episode-search"') !== false, 'Søgning mangler');
-check(strpos($home['body'], '/assets/site-v2.js?v=2') !== false, 'JavaScript mangler');
+check(strpos($home['body'], 'href="/assets/icons/podcast-cover-96.png"') !== false, 'Forsiden bruger ikke podcastcoveret som favicon');
+check(strpos($home['body'], '/assets/site-v2.js?v=5') !== false, 'JavaScript mangler');
 check(strpos($home['body'], '</html>') !== false, 'HTML-outputtet er afkortet, sandsynligvis pga. en PHP-fatal');
 
-foreach (['/den-her-side-findes-ikke', '/episode/findes-ikke', '/vaert/findes-ikke', '/e/999999'] as $missing_path) {
+foreach (['/den-her-side-findes-ikke', '/episode/findes-ikke', '/vaert/findes-ikke', '/guide/findes-ikke', '/e/999999'] as $missing_path) {
     $missing = request_path($missing_path);
     $missing_dom = new DOMDocument();
     @$missing_dom->loadHTML($missing['body']);
@@ -151,8 +153,19 @@ check(strpos($episode_72['body'], 'VideoObject') !== false, 'Episode 72 mangler 
 check(strpos($episode_72['body'], 'AudioObject') !== false, 'Episode 72 mangler AudioObject-schema');
 check(strpos($episode_72['body'], '</html>') !== false, 'Episodesidens HTML er afkortet');
 
+$episode_12 = request_path('/episode/12-saadan-saelger-man-en-virksomhed-for');
+$notes_dom = new DOMDocument();
+@$notes_dom->loadHTML($episode_12['body']);
+$notes_xpath = new DOMXPath($notes_dom);
+$notes_section = '//section[@id="episode-notes"]';
+check($episode_12['status'] === 200 && $notes_xpath->query($notes_section)->length === 1, 'Episode 12 mangler sine episodenoter');
+check($notes_xpath->query($notes_section . '//time')->length === 3, 'Episode 12 mangler de tre udvalgte kapitler');
+check($notes_xpath->query($notes_section . '//a[@href="/guide/saelg-en-virksomhed"]')->length === 1, 'Episode 12 mangler linket til salgsguiden');
+
 $episode_10 = request_path('/episode/10-update-paa-firmaerne-vi-ringer');
 check($episode_10['status'] === 200, 'Episode 10 svarer ikke 200');
+check(strpos($episode_10['body'], 'class="episode-notes-topics"') !== false, 'Episode 10 mangler sine emner i tekstform');
+check(strpos($episode_10['body'], 'id="chapters-title"') === false, 'Episode 10 viser de fejlbehæftede YouTube-tidskoder');
 check(meta_property($episode_10['body'], 'og:image') === 'https://i.ytimg.com/vi/TAlehw-gM-s/sddefault.jpg', 'Seed-thumbnailen vinder ikke over runtime');
 check(meta_property($episode_10['body'], 'og:image:width') === '640', 'SD-thumbnailen har forkert OG-billedbredde');
 check(meta_property($episode_10['body'], 'og:image:height') === '480', 'SD-thumbnailen har forkert OG-billedhøjde');
@@ -167,8 +180,22 @@ check((bool)array_filter($short['headers'], function ($header) {
     return stripos($header, 'Location: https://xn--saaskbmnd-m3a9q.dk/episode/72-') === 0;
 }), 'Kortlinket mangler korrekt Location-header');
 
+$episode_path = '/episode/72-er-du-blevet-traet-af-dit';
+$campaign_query = '?utm_source=nyhedsbrev&utm_content=Bo%20M%C3%B8ller';
+foreach (['/e/72', $episode_path . '/', '/episode/72-tidligere-titel'] as $redirect_path) {
+    $campaign_redirect = request_path($redirect_path . $campaign_query);
+    check($campaign_redirect['status'] === 301, $redirect_path . ' giver ikke 301 med kampagneparametre');
+    check(in_array('Location: https://xn--saaskbmnd-m3a9q.dk' . $episode_path . $campaign_query, $campaign_redirect['headers'], true),
+        $redirect_path . ' bevarer ikke kampagneparametrene i omdirigeringen');
+}
+
 $sitemap = request_path('/sitemap.xml');
 check($sitemap['status'] === 200, 'Sitemap svarer ikke 200');
+$sitemap_xml = simplexml_load_string($sitemap['body']);
+$sitemap_dates = [];
+foreach ($sitemap_xml->url as $entry) {
+    $sitemap_dates[(string)$entry->loc] = (string)$entry->lastmod;
+}
 $sitemap_urls = [];
 preg_match_all('#<loc>([^<]+)</loc>#', $sitemap['body'], $sitemap_matches);
 $sitemap_urls = $sitemap_matches[1];
@@ -176,10 +203,36 @@ $episode_urls = array_values(array_filter($sitemap_urls, function ($url) {
     return strpos($url, '/episode/') !== false;
 }));
 check(count($episode_urls) === $expected_episode_count, 'Sitemap indeholder ikke alle episodesider');
-check(count($sitemap_urls) === $expected_episode_count + 3, 'Sitemap mangler forside eller værtssider');
+$guide_paths = ['/guide/saelg-en-virksomhed', '/guide/danske-saas-founderhistorier', '/guide/foerste-saas-kunder', '/guide/ai-i-saas'];
+check(count($sitemap_urls) === $expected_episode_count + 3 + count($guide_paths), 'Sitemap mangler forside, værtssider eller lytteguider');
+foreach ($guide_paths as $guide_path) {
+    $guide_page = request_path($guide_path);
+    check($guide_page['status'] === 200, $guide_path . ' svarer ikke 200');
+    $guide_url = 'https://xn--saaskbmnd-m3a9q.dk' . $guide_path;
+    check(in_array($guide_url, $sitemap_urls, true), $guide_path . ' mangler i sitemap');
+    $guide_dom = new DOMDocument();
+    @$guide_dom->loadHTML($guide_page['body']);
+    $guide_xpath = new DOMXPath($guide_dom);
+    check($guide_xpath->evaluate('string(//link[@rel="canonical"]/@href)') === $guide_url, $guide_path . ' har forkert canonical');
+    $recommended = $guide_xpath->query('//ol[@class="guide-episodes"]//a/@href');
+    check($recommended->length >= 4, $guide_path . ' mangler anbefalede afsnit');
+    foreach ($recommended as $link) {
+        check(in_array('https://xn--saaskbmnd-m3a9q.dk' . $link->nodeValue, $episode_urls, true), $guide_path . ' linker til en episode uden for sitemap');
+    }
+}
+check(strpos($home['body'], 'href="/guide/saelg-en-virksomhed"') !== false, 'Forsiden linker ikke til lytteguiden om salg');
+check(strpos($home['body'], '<h2 id="guides-title">Guides til købmænd</h2>') !== false, 'Guides til købmænd har forkert overskrift');
+$clerk = request_path('/episode/20-fra-ingenting-150-mand');
+check(strpos($clerk['body'], '<title>Hans-Kristian Bjerregaard om at bygge Clerk (del 1 af 3)') !== false, 'Clerk del 1 mangler den særskilte sidetitel');
+check(strpos($clerk['body'], 'href="/episode/22-fra-ingenting-150-mand"') !== false, 'Clerk del 1 linker ikke til del 3');
+$clerk_part_two = request_path('/episode/21-fra-ingenting-150-mand');
+check(strpos($clerk_part_two['body'], 'id="chapters-title"') !== false, 'Clerk del 2 mangler de importerede YouTube-kapitler');
+$dhh = request_path('/episode/53-david-heinemeier-hansson-saas-som-vi');
+check(strpos($dhh['body'], 'watch?v=lv8iqirB28w&amp;t=494s') !== false, 'Det redaktionelle Basecamp-kapitel mangler');
 
 $rendered_og_titles = [];
 $rendered_og_images = [];
+$approved_notes = json_decode(file_get_contents(dirname(__DIR__) . '/data/episode-notes.json'), true, 512, JSON_THROW_ON_ERROR);
 foreach ($episode_urls as $episode_url) {
     $path = parse_url($episode_url, PHP_URL_PATH);
     $episode = request_path($path);
@@ -197,6 +250,13 @@ foreach ($episode_urls as $episode_url) {
     check((int)meta_property($episode['body'], 'og:image:width') === $expected_width, $path . ' har forkert OG-billedbredde');
     check((int)meta_property($episode['body'], 'og:image:height') === $expected_height, $path . ' har forkert OG-billedhøjde');
     check(strpos($episode['body'], '</html>') !== false, $path . ' har afkortet HTML');
+    $notes = $approved_notes[$expected['guid'] ?? ''] ?? [];
+    if ($notes) {
+        check(strpos($episode['body'], htmlspecialchars($notes['lead'])) !== false, $path . ' mangler sit godkendte resumé');
+    }
+    if (!empty($notes['updated'])) {
+        check(($sitemap_dates[$episode_url] ?? '') >= $notes['updated'], $path . ' mangler redaktionsdato i sitemap');
+    }
     $rendered_og_titles[] = $og_title;
     $rendered_og_images[] = $og_image;
 }

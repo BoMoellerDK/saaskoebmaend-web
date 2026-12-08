@@ -16,6 +16,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   background: var(--paper);
   color: var(--ink);
@@ -482,3 +483,94 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.guides-section { padding-bottom: clamp(42px, 6vw, 72px); }
+.episode-archive {
+  background: var(--paper-deep);
+  box-shadow: 0 0 0 100vmax var(--paper-deep);
+  clip-path: inset(0 -100vmax);
+  border-top: 1px solid var(--line);
+}
+.guides-section > h2 {
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+  letter-spacing: -.045em;
+  line-height: 1.1;
+  margin: 0 0 19px;
+}
+.guide-grid {
+  display: grid;
+  gap: 12px clamp(22px, 5vw, 55px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.guide-card {
+  align-items: start;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 14px 0 3px;
+  text-decoration: none;
+}
+.guide-card:hover h3, .guide-card:focus-visible h3 { text-decoration: underline; text-underline-offset: .17em; }
+.guide-card h3 { font-size: clamp(1.1rem, 2.4vw, 1.35rem); line-height: 1.25; margin: 0 0 5px; }
+.guide-card p, .guide-episodes p { color: var(--ink-soft); margin: 0; }
+.guide-arrow, .guide-episode-action { color: var(--orange-dark); }
+.guide-hero { margin: 32px 0 22px; }
+.guide-hero .crumbs { margin-top: 0; }
+.guide-description { color: var(--ink-soft); font-size: 1.1rem; max-width: 60ch; margin-bottom: 0; }
+.guide-episodes { list-style: none; margin: 0; padding: 0; }
+.guide-episodes > li {
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: clamp(12px, 3vw, 24px);
+  grid-template-columns: minmax(0, 1fr) minmax(250px, .75fr);
+  align-items: start;
+  padding: 19px 0;
+}
+.guide-topics { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 14px 0; border-top: 1px solid var(--line); }
+.guide-topics a { color: var(--ink); font-weight: 750; text-underline-offset: .2em; }
+.guide-topic { margin: 30px 0 0; scroll-margin-top: 18px; }
+.guide-topic > h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); letter-spacing: -.025em; margin: 0; }
+.guide-episodes h3 { font-size: clamp(1.08rem, 2.4vw, 1.3rem); line-height: 1.32; margin: 0 0 5px; }
+.guide-episode-link {
+  align-items: start;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  display: flex;
+  gap: 11px;
+  font-size: .9rem;
+  font-weight: 750;
+  padding: 9px;
+  text-decoration: none;
+}
+.guide-episode-link:hover, .guide-episode-link:focus-visible { border-color: var(--orange-dark); }
+.guide-episode-link img { aspect-ratio: 16/9; border-radius: 6px; height: auto; object-fit: cover; width: clamp(70px, 10vw, 105px); }
+.guide-episode-copy { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.guide-episode-action { font-size: .8rem; }
+@media (max-width: 650px) {
+  .guide-grid { grid-template-columns: minmax(0, 1fr); }
+  .guide-episodes > li { grid-template-columns: minmax(0, 1fr); }
+}
+.episode-guide-links { border-top: 1px solid var(--line); margin: 24px 0; padding-top: 16px; }
+.episode-guide-links h2 { font-size: 1.2rem; margin: 0 0 8px; }
+.episode-guide-links ol, .episode-notes-topics { display: grid; gap: 6px; margin: 0; padding-left: 1.3rem; }
+.episode-guide-links a { color: var(--ink); text-underline-offset: .18em; }
+.episode-chapters { display: grid; gap: 3px; list-style: none; margin: 0; padding: 0; }
+.episode-chapters a {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 3.9rem minmax(0, 1fr);
+}
+.episode-chapters a { padding: 3px 0; text-decoration: none; }
+.episode-chapters a:hover span, .episode-chapters a:focus-visible span { text-decoration: underline; }
+.episode-chapters time { color: var(--orange-dark); font-size: .88rem; font-variant-numeric: tabular-nums; }
+.episode-chapters time { font-weight: 750; padding-top: 2px; }
+.episode-notes { scroll-margin-top: 16px; }
+.episode-notes-lead { color: var(--ink-soft); margin: 0; max-width: 68ch; }
+.episode-notes h3 { font-size: .9rem; margin: 18px 0 4px; }
+.episode-notes-next { margin: 15px 0 0; }
+.episode-notes-next a { font-weight: 800; }
+.episode-notes-next span { color: var(--orange-dark); }

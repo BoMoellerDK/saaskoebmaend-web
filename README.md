@@ -31,19 +31,28 @@ podcastens RSS-feed, caches og renderes til HTML.
 |-----|----------|
 | `/` | Forside med alle episoder |
 | `/episode/{slug}` | Enkelt episode |
+| `/guide/{slug}` | Guide til købmænd med spørgsmål og udvalgte episoder |
 | `/vaert/anders-eiler` | Værts- og forfatterprofil for Anders Eiler |
 | `/vaert/bo-moeller` | Værts- og forfatterprofil for Bo Møller |
 | `/e/{nummer}` | Kort del-link → 301 til `/episode/{slug}` |
 | `/sitemap.xml` | XML-sitemap (med billed-namespace) |
 | `/llms.txt` | Dynamisk oversigt til AI-/GEO-crawlers (genereres fra feedet) |
 | `/robots.txt` | Statisk fil – tillader søgemaskiner + AI-bots, linker til sitemap |
-| `/favicon.svg` | Statisk SVG-favicon |
+| `/favicon.ico` | Podcastcover som favicon i 16, 32, 48 og 96 px |
 | alt andet | 404-side |
 
 Gamle episode-URL'er bevares: det eksisterende slug-format er uændret, og hvis
 en episodetitel senere ændres i RSS-feedet, bliver tidligere slugs med samme
 episodenummer 301-redirectet til den aktuelle canonical URL. URL'er med en
 afsluttende slash redirectes også til formen uden slash.
+
+Guiderne i `data/listening-guides.php` henviser til episoder med deres
+RSS-GUID. Sitet bygger links til de aktuelle kanoniske episode-URL’er. Titler,
+indledninger og kapitler til udvalgte episoder ligger i `data/episode-editorial.php`,
+og flerdelte serier er listet i `data/episode-series.php`.
+
+Episodesider bruger kapitler fra `data/youtube-chapters.json`, som er knyttet
+til YouTube-videoens id. Kapitler i `data/episode-editorial.php` har forrang.
 
 ### SEO & GEO
 
@@ -122,14 +131,31 @@ Spotifys eget custom episode-cover eksporteres **ikke** til RSS. Et bestemt
 billede kan fortsat vælges med `$episode_image_overrides` øverst i `index.php`
 (`episodenummer => billed-URL`).
 
+## Episodenoter
+
+`data/episode-notes.json` indeholder redigerede noter, knyttet til feedets
+GUID. `lead` er resuméet, `moments` vælger kapitler efter startsekund, og
+`topics` giver en emneliste til afsnit uden brugbare tidskoder. De
+valgfrie felter `guide` og `next` angiver guidens slug og linktekst.
+Brug `updated` (ÅÅÅÅ-MM-DD) til datoen for en væsentlig redaktionel ændring,
+så episodens `lastmod` i sitemap afspejler den.
+
+`php scripts/draft-episode-notes.php --limit=10` samler offentlige RSS-tekster,
+YouTube-kapitler og kendte guidehenvisninger til de seneste episoder, der
+mangler noter. For nye episoder bruger scriptet sitets offentlige videomatch
+og leder efter tidskoder i YouTubes videobeskrivelse. Brug `--episode=90`
+for en bestemt episode eller `--feed=data/podcast-rss-fallback.xml` for det
+lokale RSS-snapshot. Jobbet **Forbered episodenoter** kører mandag morgen på
+GitHubs standardbranch og kan også startes manuelt. Færdige noter og
+eventuelle nye kapitler godkendes gennem en almindelig kodeændring.
+
 ## Logo og ikoner
 
 Det primære mærke er et sammenflettet sort **S** og orange **K**. Den præcise
 SVG ligger i `public_html/assets/logo-mark.svg` og bruges i headeren.
-`public_html/favicon.svg` er samme mærke til moderne browsere; derudover findes
-en 32×32 ICO/PNG-fallback, et 180×180 Apple touch-ikon og 192/512 PNG-ikoner til
-`site.webmanifest`. Favicon- og headergeometrien er dermed den samme på tværs af
-browserfane, bogmærker, hjemmeskærm og selve websitet.
+Browserfanens favicon bruger podcastens officielle cover fra RSS-feedet i en
+96×96 PNG og en ICO med fire størrelser. Apple touch-ikonet og ikonerne i
+`site.webmanifest` bruger fortsat SK-mærket.
 
 ## Deployment
 
