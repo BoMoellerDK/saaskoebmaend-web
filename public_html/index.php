@@ -1468,6 +1468,7 @@ if ($is_single) {
     $notes_by_guid = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/episode-notes.json'), true);
     $episode_notes = $notes_by_guid[$single['guid']] ?? [];
     $note_moments = array_intersect_key($episode_notes['moments'] ?? [], $chapters);
+    $note_topics = $episode_notes['topics'] ?? array_values($episode_notes['moments'] ?? []);
     $note_guide = $guides[$episode_notes['guide'] ?? ''] ?? null;
     foreach (require dirname(__DIR__) . '/data/episode-series.php' as $series_title => $member_guids) {
         if (in_array($single['guid'], $member_guids, true)) {
@@ -1929,7 +1930,7 @@ if ($ld_graph) {
         }
     </style>
     <?php endif; ?>
-    <link rel="stylesheet" href="/assets/site-v2.css?v=11">
+    <link rel="stylesheet" href="/assets/site-v2.css?v=12">
     <?php if ($is_404): ?><link rel="stylesheet" href="/assets/not-found.css?v=2"><?php endif; ?>
 
 <!-- OctoReports Tracking -->
@@ -2153,6 +2154,13 @@ if ($ld_graph) {
         <ul class="episode-chapters">
           <?php foreach ($note_moments as $seconds => $label): ?>
           <li><a href="<?= htmlspecialchars('https://www.youtube.com/watch?v=' . $single['youtube_id'] . '&t=' . $seconds . 's') ?>"><time datetime="PT<?= $seconds ?>S"><?= str_pad(format_duration($seconds), 5, '0', STR_PAD_LEFT) ?></time><span><?= htmlspecialchars($label) ?></span></a></li>
+          <?php endforeach; ?>
+        </ul>
+        <?php elseif ($note_topics): ?>
+        <h3>Det hører du om</h3>
+        <ul class="episode-notes-topics">
+          <?php foreach ($note_topics as $topic): ?>
+          <li><?= htmlspecialchars($topic) ?></li>
           <?php endforeach; ?>
         </ul>
         <?php endif; ?>

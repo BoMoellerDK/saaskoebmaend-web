@@ -27,6 +27,7 @@ if ($snapshot) {
             $rss_image = (string)($item_image_attributes['href'] ?? $rss_image);
         }
         $expected_episodes[$episode_number] = [
+            'guid' => (string)$item->guid,
             'title' => (string)$item->title . ' – SaaS Købmænd',
             'image' => isset($seed_episodes[(string)$episode_number]['thumbnail'])
                 ? $seed_episodes[(string)$episode_number]['thumbnail']
@@ -163,7 +164,8 @@ check($notes_xpath->query($notes_section . '//a[@href="/guide/saelg-en-virksomhe
 
 $episode_10 = request_path('/episode/10-update-paa-firmaerne-vi-ringer');
 check($episode_10['status'] === 200, 'Episode 10 svarer ikke 200');
-check(strpos($episode_10['body'], 'id="episode-notes"') === false, 'Episode 10 viser noter uden en redaktionel post');
+check(strpos($episode_10['body'], 'class="episode-notes-topics"') !== false, 'Episode 10 mangler sine emner i tekstform');
+check(strpos($episode_10['body'], 'id="chapters-title"') === false, 'Episode 10 viser de fejlbehæftede YouTube-tidskoder');
 check(meta_property($episode_10['body'], 'og:image') === 'https://i.ytimg.com/vi/TAlehw-gM-s/sddefault.jpg', 'Seed-thumbnailen vinder ikke over runtime');
 check(meta_property($episode_10['body'], 'og:image:width') === '640', 'SD-thumbnailen har forkert OG-billedbredde');
 check(meta_property($episode_10['body'], 'og:image:height') === '480', 'SD-thumbnailen har forkert OG-billedhøjde');
@@ -218,12 +220,14 @@ check(strpos($home['body'], '<h2 id="guides-title">Guides til købmænd</h2>') !
 $clerk = request_path('/episode/20-fra-ingenting-150-mand');
 check(strpos($clerk['body'], '<title>Hans-Kristian Bjerregaard om at bygge Clerk (del 1 af 3)') !== false, 'Clerk del 1 mangler den særskilte sidetitel');
 check(strpos($clerk['body'], 'href="/episode/22-fra-ingenting-150-mand"') !== false, 'Clerk del 1 linker ikke til del 3');
-check(strpos($clerk['body'], 'id="chapters-title"') !== false, 'Clerk del 1 mangler de importerede YouTube-kapitler');
+$clerk_part_two = request_path('/episode/21-fra-ingenting-150-mand');
+check(strpos($clerk_part_two['body'], 'id="chapters-title"') !== false, 'Clerk del 2 mangler de importerede YouTube-kapitler');
 $dhh = request_path('/episode/53-david-heinemeier-hansson-saas-som-vi');
 check(strpos($dhh['body'], 'watch?v=lv8iqirB28w&amp;t=494s') !== false, 'Det redaktionelle Basecamp-kapitel mangler');
 
 $rendered_og_titles = [];
 $rendered_og_images = [];
+$approved_notes = json_decode(file_get_contents(dirname(__DIR__) . '/data/episode-notes.json'), true, 512, JSON_THROW_ON_ERROR);
 foreach ($episode_urls as $episode_url) {
     $path = parse_url($episode_url, PHP_URL_PATH);
     $episode = request_path($path);
@@ -241,6 +245,10 @@ foreach ($episode_urls as $episode_url) {
     check((int)meta_property($episode['body'], 'og:image:width') === $expected_width, $path . ' har forkert OG-billedbredde');
     check((int)meta_property($episode['body'], 'og:image:height') === $expected_height, $path . ' har forkert OG-billedhøjde');
     check(strpos($episode['body'], '</html>') !== false, $path . ' har afkortet HTML');
+    $notes = $approved_notes[$expected['guid'] ?? ''] ?? [];
+    if ($notes) {
+        check(strpos($episode['body'], htmlspecialchars($notes['lead'])) !== false, $path . ' mangler sit godkendte resumé');
+    }
     $rendered_og_titles[] = $og_title;
     $rendered_og_images[] = $og_image;
 }

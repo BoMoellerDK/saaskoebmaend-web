@@ -156,16 +156,6 @@
     "1679": "Vigtigheden af at tænke langsigtet",
     "1803": "Afslutning og opsummering"
   },
-  "2rYyEhdc8sg": {
-    "0": "Introduktion til dagens emner og gæster",
-    "1": "AI-modeller: Opus 5.5 og fremtidige udviklinger",
-    "4": "Prissætning og økonomi i AI-branchen",
-    "33": "Automatisering med AI-agenter og systemintegration",
-    "37": "Hvordan man strukturerer AI-arbejdsgange effektivt",
-    "38": "Udfordringer ved AI-automatisering og fejlretning",
-    "51": "Fremtidsperspektiver og teknologiske trends",
-    "60": "Opsummering og afslutning"
-  },
   "FXwlBdIGsfA": {
     "0": "Introduktion og gæst",
     "2": "Introduktion til AI i håndværk og produktudvikling",
@@ -857,36 +847,6 @@
     "1041": "Guardrails: kun svar ud fra data, ellers menneske takeover",
     "1656": "Hvad der ændrer sig: kundeservice, selfservice, coding agents"
   },
-  "48gBWE0ZaMQ": {
-    "0": "Intro, ung vs nu",
-    "1": "Bogen Never Enough, og genkendelsen i iværksætterhjernen",
-    "3": "Webbureau-æraen, Gold Rush og at snuble fremad",
-    "5": "Arbejde konstant, og hvorfor det føltes meningsfuldt",
-    "7": "Løn, cashflow, og ansvaret for andre mennesker",
-    "10": "Startup-romantik, kultur, og missionen på krigsskibet",
-    "14": "Når godt gør dig forsigtig, og tanken om at have satset mere",
-    "19": "Skildpademetoden, default alive, og at turde sige nej"
-  },
-  "-sxaNXheKis": {
-    "0": "Intro: Den “hemmelige” SEO-formel",
-    "1": "Hvorfor banale metoder ofte virker",
-    "4": "Indholdsdelen: landing pages der fanger longtail",
-    "6": "Kundetyper, funktioner og integrationer som struktur",
-    "8": "Hvorfor en hel underside slår en punktliste",
-    "11": "Links: indbygget i produktet eller via PR",
-    "15": "Teknik og hygiejne: struktur, tags, sitemap, robots",
-    "22": "AI vs håndskrevet tekst: sådan gør du det brugbart"
-  },
-  "inv6ILBTvss": {
-    "0": "Intro, planen for episoden",
-    "1": "Anders, 100.000 DKK i MRR, cirka 200 betalende kunder",
-    "2": "Cashflow, 140k MRR som break even, mange årlige forudbetalinger",
-    "4": "Product market fit, referrals, og om at trykke speederen i bund",
-    "12": "Bo, flere virksomheder, Boligforeningsweb og Alunta, hvad der halter",
-    "20": "Burn cirka 150.000 kr. pr. måned, 200 kr. abonnement, vækst går for langsomt",
-    "25": "Planen: international test med AnyHOA, og mulig opkøb for at købe omsætning",
-    "27": "Lytterne, er den her type status-episode interessant"
-  },
   "Y44ENOv0WLc": {
     "0": "Intro og scenen sættes",
     "111": "Del 3, hvor er Clerk nu",
@@ -906,16 +866,6 @@
     "1123": "Klip, tilbage til HK",
     "1404": "Hvorfor turnarounds er hårde",
     "1626": "Det røde kryds"
-  },
-  "6-O_mwEJBAQ": {
-    "0": "Intro, scenen sættes",
-    "1": "Hvorfor turnaround emnet",
-    "2": "HK præsenterer sig selv",
-    "4": "Fra Unisport til Clerk",
-    "9": "150 ansatte og 50 mio",
-    "11": "Hvorfor træde tilbage som CEO",
-    "20": "Hvorfor founder skal tilbage",
-    "28": "Opinions vs insights"
   },
   "pAwO3hMRl7o": {
     "0": "Intro",
@@ -1019,44 +969,6 @@
     "1040": "Tre råd til salgsparathed",
     "1600": "Centrale begreber og struktur",
     "1835": "Advokat og afslutning"
-  },
-  "o6UnRtLjjFg": {
-    "0": "Intro",
-    "1": "Hvor starter man?",
-    "2": "Bo: Kom hurtigt ud i markedet",
-    "3": "Eatie til resos: læring undervejs",
-    "5": "Bo: SEO og indhold som test",
-    "6": "Anders: Validér problemet først",
-    "8": "Konkurrence og plads i markedet",
-    "10": "Byg v1 og tag betaling tidligt",
-    "11": "Onboarding og feedback loops",
-    "13": "Pris: værdi før maksimering",
-    "16": "Remote: frihed og krav",
-    "17": "Første ansættelse og kapacitet",
-    "19": "Bo: team, delegation, co-founders",
-    "26": "Praktik: møder, async, Slack",
-    "28": "Anders: cycles, møder, rytme",
-    "31": "Afrunding og outro"
-  },
-  "TAlehw-gM-s": {
-    "0": "Bo: Budgetter som levende værktøj, månedlig opdatering med actuals",
-    "2": "Anders: Samme metode, MRR vs cashflow og likviditetsstyring",
-    "5": "Bo: Tal fra Boligforeningsweb, leads og betalende kunder",
-    "11": "Bo: Produkt-retning, læringer og ændringer i onboarding",
-    "18": "Anders: Status på Herodesk, MRR-milestone og drift",
-    "20": "Anders: Yndlings-metric, net retention og hvorfor det betyder noget",
-    "27": "Steffen: Metric 1, (fully loaded) CAC",
-    "30": "Opsamling og afrunding"
-  },
-  "ZYsPjUgTBPE": {
-    "0": "Intro, dagens emne: bestyrelser og advisory boards",
-    "1": "Hvorfor boards tit bliver en snakkeklub",
-    "2": "Pseudo-teater: Når ejer og CEO stadig har magten",
-    "3": "Karsten Madsen joiner, hvorfor har man en bestyrelse?",
-    "6": "Hvad bestyrelser faktisk kan give: tæsk, fokus og ruprødsbudget",
-    "16": "Rapportering: når bestyrelsen vil have data, men ikke bruger det",
-    "20": "Hvordan får man bestyrelsesposter: netværk, profil og timing",
-    "29": "Afrunding og takeaways"
   },
   "pfIvmlQXD7Y": {
     "0": "Intro og quiz",

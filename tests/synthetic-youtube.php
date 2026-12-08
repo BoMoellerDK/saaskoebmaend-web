@@ -69,6 +69,7 @@ synthetic_check($episode_92_path !== '', 'Episode 92 mangler en episodeside');
 
 $episode_92 = synthetic_request($episode_92_path);
 synthetic_check($episode_92['status'] === 200, 'Episode 92 svarer ikke 200');
+synthetic_check(strpos($episode_92['body'], 'id="episode-notes"') === false, 'En ny episode uden godkendte noter viser en notesektion');
 synthetic_check(synthetic_meta($episode_92['body'], 'og:title') === 'Episode 92: Automatiseret testepisode om video – SaaS Købmænd', 'Episode 92 har forkert OG-titel');
 synthetic_check(synthetic_meta($episode_92['body'], 'og:image') === 'https://i.ytimg.com/vi/' . $expected_video_id . '/' . $expected_thumbnail . '.jpg', 'Episode 92 bruger ikke ' . $expected_thumbnail . '-thumbnailen fra ' . $youtube_source);
 synthetic_check(synthetic_meta($episode_92['body'], 'og:image:width') === $expected_thumbnail_size[0] && synthetic_meta($episode_92['body'], 'og:image:height') === $expected_thumbnail_size[1], 'Episode 92 har forkerte OG-dimensioner');

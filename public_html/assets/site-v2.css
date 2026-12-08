@@ -556,7 +556,7 @@ img { max-width: 100%; }
 }
 .episode-guide-links { border-top: 1px solid var(--line); margin: 24px 0; padding-top: 16px; }
 .episode-guide-links h2 { font-size: 1.2rem; margin: 0 0 8px; }
-.episode-guide-links ol { display: grid; gap: 6px; margin: 0; padding-left: 1.3rem; }
+.episode-guide-links ol, .episode-notes-topics { display: grid; gap: 6px; margin: 0; padding-left: 1.3rem; }
 .episode-guide-links a { color: var(--ink); text-underline-offset: .18em; }
 .episode-chapters { display: grid; gap: 3px; list-style: none; margin: 0; padding: 0; }
 .episode-chapters a {
