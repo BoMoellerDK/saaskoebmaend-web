@@ -151,11 +151,9 @@ eventuelle nye kapitler godkendes gennem en almindelig kodeændring.
 
 ## Logo og ikoner
 
-Det primære mærke er et sammenflettet sort **S** og orange **K**. Den præcise
-SVG ligger i `public_html/assets/logo-mark.svg` og bruges i headeren.
-Browserfanens favicon bruger podcastens officielle cover fra RSS-feedet i en
-96×96 PNG og en ICO med fire størrelser. Apple touch-ikonet og ikonerne i
-`site.webmanifest` bruger fortsat SK-mærket.
+Headeren og browserfanen bruger podcastens officielle cover fra RSS-feedet
+i en 96×96 PNG. Faviconet findes også som ICO med fire størrelser. Apple
+touch-ikonet og ikonerne i `site.webmanifest` bruger SK-mærket.
 
 ## Deployment
 
