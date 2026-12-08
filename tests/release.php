@@ -120,7 +120,7 @@ $actual_popular_views = array_map(function ($number) use ($expected_popular) {
 }, $popular_matches[1]);
 check(count($actual_popular_views) === 4 && $actual_popular_views === $expected_popular_views, 'Forsiden viser ikke de fire matchede afsnit med flest visninger fra det gemte YouTube-øjebliksbillede');
 check(strpos($home['body'], 'id="episode-search"') !== false, 'Søgning mangler');
-check(strpos($home['body'], '/assets/site-v2.js?v=3') !== false, 'JavaScript mangler');
+check(strpos($home['body'], '/assets/site-v2.js?v=4') !== false, 'JavaScript mangler');
 check(strpos($home['body'], '</html>') !== false, 'HTML-outputtet er afkortet, sandsynligvis pga. en PHP-fatal');
 
 foreach (['/den-her-side-findes-ikke', '/episode/findes-ikke', '/vaert/findes-ikke', '/guide/findes-ikke', '/e/999999'] as $missing_path) {
@@ -185,7 +185,7 @@ $episode_urls = array_values(array_filter($sitemap_urls, function ($url) {
     return strpos($url, '/episode/') !== false;
 }));
 check(count($episode_urls) === $expected_episode_count, 'Sitemap indeholder ikke alle episodesider');
-$guide_paths = ['/guide/saelg-en-virksomhed', '/guide/danske-saas-founderhistorier'];
+$guide_paths = ['/guide/saelg-en-virksomhed', '/guide/danske-saas-founderhistorier', '/guide/foerste-saas-kunder', '/guide/ai-i-saas'];
 check(count($sitemap_urls) === $expected_episode_count + 3 + count($guide_paths), 'Sitemap mangler forside, værtssider eller lytteguider');
 foreach ($guide_paths as $guide_path) {
     $guide_page = request_path($guide_path);

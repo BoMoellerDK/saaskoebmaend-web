@@ -1179,7 +1179,13 @@ $total = count($episodes);
 $episodes_by_guid = array_column($episodes, null, 'guid');
 $guides = require dirname(__DIR__) . '/data/listening-guides.php';
 foreach ($guides as $guide_slug => &$guide_config) {
-    $guide_config['episodes'] = array_intersect_key($guide_config['episodes'], $episodes_by_guid);
+    $guide_config['episodes'] = [];
+    foreach ($guide_config['sections'] as $section_slug => &$guide_section) {
+        $guide_section['episodes'] = array_intersect_key($guide_section['episodes'], $episodes_by_guid);
+        if ($guide_section['episodes']) $guide_config['episodes'] += $guide_section['episodes'];
+        else unset($guide_config['sections'][$section_slug]);
+    }
+    unset($guide_section);
     if (!$guide_config['episodes']) unset($guides[$guide_slug]);
 }
 unset($guide_config);
@@ -1900,7 +1906,7 @@ if ($ld_graph) {
         }
     </style>
     <?php endif; ?>
-    <link rel="stylesheet" href="/assets/site-v2.css?v=7">
+    <link rel="stylesheet" href="/assets/site-v2.css?v=8">
     <?php if ($is_404): ?><link rel="stylesheet" href="/assets/not-found.css?v=2"><?php endif; ?>
 
 <!-- OctoReports Tracking -->
@@ -1999,7 +2005,7 @@ if ($ld_graph) {
     </section>
     <?php endif; ?>
 
-    <section class="section" id="episoder" aria-labelledby="episodes-title">
+    <section class="section episode-archive" id="episoder" aria-labelledby="episodes-title">
       <div class="section-header">
         <div>
           <div class="eyebrow"><?= count($episodes) ?> samtaler om SaaS</div>
@@ -2051,14 +2057,22 @@ if ($ld_graph) {
         <h1 id="guide-title"><?= htmlspecialchars($guide['title']) ?></h1>
         <p class="guide-description"><?= htmlspecialchars($guide['description']) ?></p>
       </header>
+      <nav class="guide-topics" aria-label="Emner i guiden">
+        <?php foreach ($guide['sections'] as $section_slug => $guide_section): ?>
+        <a href="<?= '#' . htmlspecialchars($section_slug) ?>"><?= htmlspecialchars($guide_section['title']) ?></a>
+        <?php endforeach; ?>
+      </nav>
+      <?php foreach ($guide['sections'] as $section_slug => $guide_section): ?>
+      <section class="guide-topic" id="<?= htmlspecialchars($section_slug) ?>" aria-labelledby="<?= htmlspecialchars($section_slug . '-title') ?>">
+      <h2 id="<?= htmlspecialchars($section_slug . '-title') ?>"><?= htmlspecialchars($guide_section['title']) ?></h2>
       <ol class="guide-episodes" role="list">
-        <?php foreach ($guide['episodes'] as $episode_guid => $recommendation): ?>
+        <?php foreach ($guide_section['episodes'] as $episode_guid => $recommendation): ?>
         <?php
           $guide_episode = $episodes_by_guid[$episode_guid];
           $guide_thumbnail = $guide_episode['youtube_thumbnail'] ?: $guide_episode['image'];
         ?>
         <li>
-          <div><h2><?= htmlspecialchars($recommendation['question']) ?></h2>
+          <div><h3><?= htmlspecialchars($recommendation['question']) ?></h3>
           <p><?= htmlspecialchars($recommendation['recommendation']) ?></p></div>
           <a class="guide-episode-link" href="<?= '/episode/' . htmlspecialchars($guide_episode['slug']) ?>">
             <?php if ($guide_thumbnail): ?><img src="<?= htmlspecialchars($guide_thumbnail) ?>"<?php if ($guide_episode['youtube_id']): ?> srcset="<?= htmlspecialchars(youtube_thumbnail_srcset($guide_episode['youtube_id'], $guide_thumbnail)) ?>" sizes="160px"<?php endif; ?> width="160" height="90" loading="lazy" decoding="async" alt=""><?php endif; ?>
@@ -2069,6 +2083,8 @@ if ($ld_graph) {
         </li>
         <?php endforeach; ?>
       </ol>
+      </section>
+      <?php endforeach; ?>
     </article>
   <?php elseif ($is_single && $single): ?>
     <article>
@@ -2093,7 +2109,7 @@ if ($ld_graph) {
       <div class="single-video"><div class="audio-visual"><img src="<?= htmlspecialchars($single['image']) ?>" width="600" height="600" alt="Cover for <?= htmlspecialchars($single['title']) ?>"><span class="audio-only-badge">♪ Denne episode er tilgængelig som lyd</span></div></div>
       <?php endif; ?>
 
-      <div class="single-audio">
+      <div class="single-audio" id="episode-afspiller">
         <span class="single-audio-label">Lyt som podcast</span>
         <?php if (!empty($single['audio_url'])): ?><audio controls preload="none"><source src="<?= htmlspecialchars($single['audio_url']) ?>" type="audio/mpeg">Din browser understøtter ikke afspilning.</audio><?php endif; ?>
         <?php $episode_platforms = episode_platform_links($single); ?>
@@ -2137,18 +2153,6 @@ if ($ld_graph) {
           <a href="<?= htmlspecialchars($short_url . '/apple') ?>" target="_blank" rel="noopener">Følg på Apple ↗</a>
         </aside>
       </div>
-
-      <?php if ($transcript): ?>
-      <details class="episode-transcript" id="transskription">
-        <summary>Transskription</summary>
-        <?php if ($transcript['draft']): ?><p class="transcript-draft">Automatisk kladde. Navne, tal og ordlyd afventer korrektur.</p><?php endif; ?>
-        <div class="transcript-body">
-          <?php foreach ($transcript['paragraphs'] as $paragraph): ?>
-          <p><time datetime="PT<?= $paragraph['seconds'] ?>S"><?= str_pad(format_duration($paragraph['seconds']), 5, '0', STR_PAD_LEFT) ?></time><span><?= htmlspecialchars($paragraph['text']) ?></span></p>
-          <?php endforeach; ?>
-        </div>
-      </details>
-      <?php endif; ?>
 
       <?php if ($episode_series): ?>
       <section class="episode-guide-links" aria-labelledby="series-title">
@@ -2204,6 +2208,28 @@ if ($ld_graph) {
             <?php if ($rthumb): ?><img class="<?= empty($rep['youtube_thumbnail']) ? 'is-cover' : '' ?>" src="<?= htmlspecialchars($rthumb) ?>"<?php if ($rep['youtube_id']): ?> srcset="<?= htmlspecialchars(youtube_thumbnail_srcset($rep['youtube_id'], $rep['youtube_thumbnail'])) ?>" sizes="116px"<?php endif; ?> loading="lazy" width="320" height="180" alt=""><?php endif; ?>
             <span class="related-copy"><span class="related-no">Episode <?= (int)$rep['ep_no'] ?></span><span class="related-title"><?= htmlspecialchars($rep['title']) ?></span></span>
           </a>
+          <?php endforeach; ?>
+        </div>
+      </section>
+      <?php endif; ?>
+      <?php if ($transcript): ?>
+      <section class="episode-transcript" id="transskription" aria-labelledby="transcript-title" tabindex="-1">
+        <header class="transcript-header">
+          <div>
+            <h2 id="transcript-title">Transskription</h2>
+            <p class="transcript-episode"><?= htmlspecialchars($single['title']) ?></p>
+            <?php if ($transcript['draft']): ?><p class="transcript-draft">Automatisk kladde. Navne, tal og ordlyd afventer korrektur.</p><?php endif; ?>
+          </div>
+          <a class="transcript-back" href="#episode-afspiller">Til afspilleren <span aria-hidden="true">↑</span></a>
+        </header>
+        <div class="transcript-tools" hidden>
+          <label for="transcript-search">Find i transskriptionen</label>
+          <input id="transcript-search" type="search" placeholder="Søg efter et ord ..." autocomplete="off">
+          <p id="transcript-results" role="status"></p>
+        </div>
+        <div class="transcript-body">
+          <?php foreach ($transcript['paragraphs'] as $paragraph): ?>
+          <p><time datetime="PT<?= $paragraph['seconds'] ?>S"><?= str_pad(format_duration($paragraph['seconds']), 5, '0', STR_PAD_LEFT) ?></time><span><?= htmlspecialchars($paragraph['text']) ?></span></p>
           <?php endforeach; ?>
         </div>
       </section>
@@ -2545,7 +2571,7 @@ function copyShareLink(btn){
   }
 }
 </script>
-<script src="/assets/site-v2.js?v=3"></script>
+<script src="/assets/site-v2.js?v=4"></script>
 <?php if ($is_404): ?><script src="/assets/not-found.js?v=1"></script><?php endif; ?>
 </body>
 </html>

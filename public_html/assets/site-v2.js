@@ -22,16 +22,22 @@
 
   var transcript = document.getElementById('transskription');
   if (transcript) {
-    var transcriptLink = document.querySelector('.transcript-link a');
-    transcriptLink.addEventListener('click', function (event) {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      transcript.open = true;
-      transcript.querySelector('summary').focus({ preventScroll: true });
-      if (location.hash !== transcriptLink.hash) history.pushState(null, '', transcriptLink.hash);
-      transcript.scrollIntoView();
+    var transcriptTools = transcript.querySelector('.transcript-tools');
+    var transcriptSearch = document.getElementById('transcript-search');
+    var transcriptResults = document.getElementById('transcript-results');
+    var passages = Array.from(transcript.querySelectorAll('.transcript-body p'), function (paragraph) {
+      return { element: paragraph, text: searchKey(paragraph.querySelector('span').textContent) };
     });
-    if (location.hash === '#transskription') transcript.open = true;
+    transcriptTools.hidden = false;
+    transcriptSearch.addEventListener('input', function () {
+      var query = searchKey(transcriptSearch.value);
+      var matches = 0;
+      passages.forEach(function (passage) {
+        passage.element.hidden = !passage.text.includes(query);
+        if (!passage.element.hidden) matches++;
+      });
+      transcriptResults.textContent = query ? (matches === 1 ? '1 afsnit fundet' : matches + ' afsnit fundet') : '';
+    });
   }
 
   var search = document.getElementById('episode-search');
