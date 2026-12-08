@@ -20,26 +20,6 @@
     }, { once: true });
   });
 
-  var transcript = document.getElementById('transskription');
-  if (transcript) {
-    var transcriptTools = transcript.querySelector('.transcript-tools');
-    var transcriptSearch = document.getElementById('transcript-search');
-    var transcriptResults = document.getElementById('transcript-results');
-    var passages = Array.from(transcript.querySelectorAll('.transcript-body p'), function (paragraph) {
-      return { element: paragraph, text: searchKey(paragraph.querySelector('span').textContent) };
-    });
-    transcriptTools.hidden = false;
-    transcriptSearch.addEventListener('input', function () {
-      var query = searchKey(transcriptSearch.value);
-      var matches = 0;
-      passages.forEach(function (passage) {
-        passage.element.hidden = !passage.text.includes(query);
-        if (!passage.element.hidden) matches++;
-      });
-      transcriptResults.textContent = query ? (matches === 1 ? '1 afsnit fundet' : matches + ' afsnit fundet') : '';
-    });
-  }
-
   var search = document.getElementById('episode-search');
   var grid = document.getElementById('episode-grid');
   if (!search || !grid) return;

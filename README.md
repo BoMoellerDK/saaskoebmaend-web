@@ -54,10 +54,6 @@ og flerdelte serier er listet i `data/episode-series.php`.
 Episodesider bruger kapitler fra `data/youtube-chapters.json`, som er knyttet
 til YouTube-videoens id. Kapitler i `data/episode-editorial.php` har forrang.
 
-En godkendt WebVTT-transskription kan gemmes som `data/transcripts/<urlkodet RSS-GUID>.vtt`.
-Vis kladder i den lokale PHP-preview med `SAASKOBMAEND_TRANSCRIPT_PREVIEW_DIR` sat til
-en separat mappe med samme filnavne. Kladdemappen bruges kun af PHP’s udviklingsserver.
-
 ### SEO & GEO
 
 - **RSS-feedet caches** i `sys_get_temp_dir()` i 15 min., dog kun ét minut

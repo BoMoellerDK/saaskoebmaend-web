@@ -1428,13 +1428,10 @@ $single = null; $prev_link = null; $prev_label = null; $next_link = null; $next_
 $editorial = [];
 $episode_series = [];
 $chapters = [];
-$transcript = [];
 
 if ($is_single) {
     $i = $slug_to_index[$requested_slug];
     $single = $episodes[$i];
-    require_once dirname(__DIR__) . '/data/episode-transcript.php';
-    $transcript = episode_transcript($single['guid']);
 
     $editorial_by_guid = require dirname(__DIR__) . '/data/episode-editorial.php';
     $editorial = $editorial_by_guid[$single['guid']] ?? [];
@@ -1906,7 +1903,7 @@ if ($ld_graph) {
         }
     </style>
     <?php endif; ?>
-    <link rel="stylesheet" href="/assets/site-v2.css?v=8">
+    <link rel="stylesheet" href="/assets/site-v2.css?v=9">
     <?php if ($is_404): ?><link rel="stylesheet" href="/assets/not-found.css?v=2"><?php endif; ?>
 
 <!-- OctoReports Tracking -->
@@ -2109,7 +2106,7 @@ if ($ld_graph) {
       <div class="single-video"><div class="audio-visual"><img src="<?= htmlspecialchars($single['image']) ?>" width="600" height="600" alt="Cover for <?= htmlspecialchars($single['title']) ?>"><span class="audio-only-badge">♪ Denne episode er tilgængelig som lyd</span></div></div>
       <?php endif; ?>
 
-      <div class="single-audio" id="episode-afspiller">
+      <div class="single-audio">
         <span class="single-audio-label">Lyt som podcast</span>
         <?php if (!empty($single['audio_url'])): ?><audio controls preload="none"><source src="<?= htmlspecialchars($single['audio_url']) ?>" type="audio/mpeg">Din browser understøtter ikke afspilning.</audio><?php endif; ?>
         <?php $episode_platforms = episode_platform_links($single); ?>
@@ -2117,8 +2114,6 @@ if ($ld_graph) {
           <?php foreach ($episode_platforms as $name => $url): ?><a class="pill" href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener"><?= htmlspecialchars($name) ?></a><?php endforeach; ?>
         </nav><?php endif; ?>
       </div>
-
-      <?php if ($transcript): ?><p class="transcript-link"><a href="#transskription">Læs transskriptionen <span aria-hidden="true">↓</span></a></p><?php endif; ?>
 
       <?php $share_link = rtrim($short_url, '/') . '/e/' . (int)$single['ep_no']; ?>
       <div class="share-row"><span>Del episoden:</span><span class="share-url"><?= htmlspecialchars(preg_replace('#^https?://#', '', $share_link)) ?></span><button type="button" class="copy-btn" data-link="<?= htmlspecialchars($share_link) ?>" onclick="copyShareLink(this)">Kopiér link</button></div>
@@ -2208,28 +2203,6 @@ if ($ld_graph) {
             <?php if ($rthumb): ?><img class="<?= empty($rep['youtube_thumbnail']) ? 'is-cover' : '' ?>" src="<?= htmlspecialchars($rthumb) ?>"<?php if ($rep['youtube_id']): ?> srcset="<?= htmlspecialchars(youtube_thumbnail_srcset($rep['youtube_id'], $rep['youtube_thumbnail'])) ?>" sizes="116px"<?php endif; ?> loading="lazy" width="320" height="180" alt=""><?php endif; ?>
             <span class="related-copy"><span class="related-no">Episode <?= (int)$rep['ep_no'] ?></span><span class="related-title"><?= htmlspecialchars($rep['title']) ?></span></span>
           </a>
-          <?php endforeach; ?>
-        </div>
-      </section>
-      <?php endif; ?>
-      <?php if ($transcript): ?>
-      <section class="episode-transcript" id="transskription" aria-labelledby="transcript-title" tabindex="-1">
-        <header class="transcript-header">
-          <div>
-            <h2 id="transcript-title">Transskription</h2>
-            <p class="transcript-episode"><?= htmlspecialchars($single['title']) ?></p>
-            <?php if ($transcript['draft']): ?><p class="transcript-draft">Automatisk kladde. Navne, tal og ordlyd afventer korrektur.</p><?php endif; ?>
-          </div>
-          <a class="transcript-back" href="#episode-afspiller">Til afspilleren <span aria-hidden="true">↑</span></a>
-        </header>
-        <div class="transcript-tools" hidden>
-          <label for="transcript-search">Find i transskriptionen</label>
-          <input id="transcript-search" type="search" placeholder="Søg efter et ord ..." autocomplete="off">
-          <p id="transcript-results" role="status"></p>
-        </div>
-        <div class="transcript-body">
-          <?php foreach ($transcript['paragraphs'] as $paragraph): ?>
-          <p><time datetime="PT<?= $paragraph['seconds'] ?>S"><?= str_pad(format_duration($paragraph['seconds']), 5, '0', STR_PAD_LEFT) ?></time><span><?= htmlspecialchars($paragraph['text']) ?></span></p>
           <?php endforeach; ?>
         </div>
       </section>
@@ -2571,7 +2544,7 @@ function copyShareLink(btn){
   }
 }
 </script>
-<script src="/assets/site-v2.js?v=4"></script>
+<script src="/assets/site-v2.js?v=5"></script>
 <?php if ($is_404): ?><script src="/assets/not-found.js?v=1"></script><?php endif; ?>
 </body>
 </html>
