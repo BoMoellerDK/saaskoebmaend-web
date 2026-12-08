@@ -44,6 +44,8 @@ return [
             1241 => 'Hvordan gratis software blev til en konsulentforretning',
             1733 => 'Omkostninger, frihed og tid til at bygge',
             2441 => 'Fra at skrive kode til at bygge et fællesskab',
+            3481 => 'Sådan opstod Umbraco Cloud',
+            3564 => 'Hvordan ved man, hvornår det er tid til at sælge?',
         ],
     ],
     'https://api.spreaker.com/episode/67297967' => [
