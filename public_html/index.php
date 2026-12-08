@@ -2150,7 +2150,7 @@ if ($ld_graph) {
         <h2 id="episode-notes-title">Kort fortalt</h2>
         <p class="episode-notes-lead"><?= htmlspecialchars($episode_notes['lead']) ?></p>
         <?php if ($note_moments): ?>
-        <h3>Spring til på YouTube</h3>
+        <h3>Udvalgte kapitler</h3>
         <ul class="episode-chapters">
           <?php foreach ($note_moments as $seconds => $label): ?>
           <li><a href="<?= htmlspecialchars('https://www.youtube.com/watch?v=' . $single['youtube_id'] . '&t=' . $seconds . 's') ?>"><time datetime="PT<?= $seconds ?>S"><?= str_pad(format_duration($seconds), 5, '0', STR_PAD_LEFT) ?></time><span><?= htmlspecialchars($label) ?></span></a></li>
