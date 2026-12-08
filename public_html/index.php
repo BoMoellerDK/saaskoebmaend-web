@@ -1314,7 +1314,7 @@ if (preg_match('#^/llms\.txt$#', $request_uri)) {
     }
     $L[] = '';
     if ($guides) {
-        $L[] = '## Lytteguider';
+        $L[] = '## Guides til købmænd';
         foreach ($guides as $guide_slug => $guide_config) {
             $L[] = '- [' . $guide_config['title'] . '](' . $base . '/guide/' . $guide_slug . '): ' . $guide_config['description'];
         }
@@ -1421,6 +1421,7 @@ $social_title = null;
 $single = null; $prev_link = null; $prev_label = null; $next_link = null; $next_label = null;
 $editorial = [];
 $episode_series = [];
+$chapters = [];
 
 if ($is_single) {
     $i = $slug_to_index[$requested_slug];
@@ -1428,6 +1429,13 @@ if ($is_single) {
 
     $editorial_by_guid = require dirname(__DIR__) . '/data/episode-editorial.php';
     $editorial = $editorial_by_guid[$single['guid']] ?? [];
+    if ($single['youtube_id']) {
+        $chapters = $editorial['chapters'] ?? [];
+        if (!$chapters) {
+            $youtube_chapters = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/youtube-chapters.json'), true);
+            $chapters = $youtube_chapters[$single['youtube_id']] ?? [];
+        }
+    }
     foreach (require dirname(__DIR__) . '/data/episode-series.php' as $series_title => $member_guids) {
         if (in_array($single['guid'], $member_guids, true)) {
             $episode_series = ['title' => $series_title, 'members' => $member_guids];
@@ -1458,7 +1466,7 @@ if ($is_single) {
     if ($lower) { $prev_link  = '/episode/' . htmlspecialchars($lower['slug']);  $prev_label = '← Episode ' . (int)$lower['ep_no']; }
     if ($higher){ $next_link  = '/episode/' . htmlspecialchars($higher['slug']); $next_label = 'Episode ' . (int)$higher['ep_no'] . ' →'; }
 } elseif ($guide) {
-    $page_title = $guide['title'] . ' – Lytteguide | SaaS Købmænd';
+    $page_title = $guide['title'] . ' – Guides til købmænd | SaaS Købmænd';
     $page_description = $guide['description'];
     $page_url = rtrim($site_url, '/') . $path;
 } elseif ($is_host && $host_profile) {
@@ -1889,7 +1897,7 @@ if ($ld_graph) {
         }
     </style>
     <?php endif; ?>
-    <link rel="stylesheet" href="/assets/site-v2.css?v=5">
+    <link rel="stylesheet" href="/assets/site-v2.css?v=6">
     <?php if ($is_404): ?><link rel="stylesheet" href="/assets/not-found.css?v=2"><?php endif; ?>
 
 <!-- OctoReports Tracking -->
@@ -1925,7 +1933,7 @@ if ($ld_graph) {
         <div class="hero-actions">
           <?php if ($latest): ?><a class="button button-primary" href="<?= '/episode/' . htmlspecialchars($latest['slug']) ?>">Se seneste episode <span aria-hidden="true">→</span></a><?php endif; ?>
           <a class="button button-secondary" href="#episoder">Find en episode</a>
-          <?php if ($guides): ?><a class="button button-secondary" href="#lytteguider">Lytteguider</a><?php endif; ?>
+          <?php if ($guides): ?><a class="button button-secondary" href="#lytteguider">Guides til købmænd</a><?php endif; ?>
         </div>
       </div>
 
@@ -1975,13 +1983,14 @@ if ($ld_graph) {
     <?php endif; ?>
 
     <?php if ($guides): ?>
-    <section class="section" id="lytteguider" aria-labelledby="guides-title">
-      <div class="section-header"><div><h2 id="guides-title">Lytteguider</h2></div></div>
+    <section class="section guides-section" id="lytteguider" aria-labelledby="guides-title">
+      <div class="section-header"><div><h2 id="guides-title">Guides til købmænd</h2><p>Vælg det spørgsmål, du står med, og find et afsnit, der kan hjælpe.</p></div></div>
       <div class="guide-grid">
         <?php foreach ($guides as $guide_slug => $guide_config): ?>
         <a class="guide-card" href="<?= '/guide/' . htmlspecialchars($guide_slug) ?>">
           <h3><?= htmlspecialchars($guide_config['title']) ?></h3>
           <p><?= htmlspecialchars($guide_config['description']) ?></p>
+          <div class="guide-card-footer"><span><?= count($guide_config['episodes']) ?> episoder</span><strong>Se guiden <span aria-hidden="true">→</span></strong></div>
         </a>
         <?php endforeach; ?>
       </div>
@@ -2035,19 +2044,25 @@ if ($ld_graph) {
 
   <?php elseif ($guide): ?>
     <article aria-labelledby="guide-title">
-      <header class="single-head">
-        <nav class="crumbs" aria-label="Brødkrummesti"><a href="/#lytteguider">Lytteguider</a><span aria-hidden="true">›</span><span><?= htmlspecialchars($guide['title']) ?></span></nav>
+      <header class="guide-hero">
+        <nav class="crumbs" aria-label="Brødkrummesti"><a href="/#lytteguider">Guides til købmænd</a><span aria-hidden="true">›</span><span><?= htmlspecialchars($guide['title']) ?></span></nav>
         <h1 id="guide-title"><?= htmlspecialchars($guide['title']) ?></h1>
         <p class="guide-description"><?= htmlspecialchars($guide['description']) ?></p>
       </header>
-      <ol class="guide-episodes">
-        <?php foreach ($guide['episodes'] as $episode_guid => $recommendation): $guide_episode = $episodes_by_guid[$episode_guid]; ?>
+      <ol class="guide-episodes" role="list">
+        <?php foreach ($guide['episodes'] as $episode_guid => $recommendation): ?>
+        <?php
+          $guide_episode = $episodes_by_guid[$episode_guid];
+          $guide_thumbnail = $guide_episode['youtube_thumbnail'] ?: $guide_episode['image'];
+        ?>
         <li>
-          <h2><?= htmlspecialchars($recommendation['question']) ?></h2>
-          <p><?= htmlspecialchars($recommendation['recommendation']) ?></p>
+          <div><h2><?= htmlspecialchars($recommendation['question']) ?></h2>
+          <p><?= htmlspecialchars($recommendation['recommendation']) ?></p></div>
           <a class="guide-episode-link" href="<?= '/episode/' . htmlspecialchars($guide_episode['slug']) ?>">
-            <span class="related-no">Episode <?= (int)$guide_episode['ep_no'] ?><?php if ($guide_episode['duration']): ?> · <?= htmlspecialchars($guide_episode['duration']) ?><?php endif; ?></span>
+            <?php if ($guide_thumbnail): ?><img src="<?= htmlspecialchars($guide_thumbnail) ?>"<?php if ($guide_episode['youtube_id']): ?> srcset="<?= htmlspecialchars(youtube_thumbnail_srcset($guide_episode['youtube_id'], $guide_thumbnail)) ?>" sizes="160px"<?php endif; ?> width="160" height="90" loading="lazy" decoding="async" alt=""><?php endif; ?>
+            <span class="guide-episode-copy"><span class="related-no">Episode <?= (int)$guide_episode['ep_no'] ?><?php if ($guide_episode['duration']): ?> · <?= htmlspecialchars($guide_episode['duration']) ?><?php endif; ?></span>
             <span><?= htmlspecialchars($guide_episode['title']) ?></span>
+            <span class="guide-episode-action">Åbn episoden <span aria-hidden="true">→</span></span></span>
           </a>
         </li>
         <?php endforeach; ?>
@@ -2088,11 +2103,11 @@ if ($ld_graph) {
       <?php $share_link = rtrim($short_url, '/') . '/e/' . (int)$single['ep_no']; ?>
       <div class="share-row"><span>Del episoden:</span><span class="share-url"><?= htmlspecialchars(preg_replace('#^https?://#', '', $share_link)) ?></span><button type="button" class="copy-btn" data-link="<?= htmlspecialchars($share_link) ?>" onclick="copyShareLink(this)">Kopiér link</button></div>
 
-      <?php if (!empty($editorial['chapters']) && !empty($single['youtube_id'])): ?>
+      <?php if ($chapters): ?>
       <section class="episode-guide-links" aria-labelledby="chapters-title">
         <h2 id="chapters-title">Kapitler på YouTube</h2>
         <ul class="episode-chapters">
-          <?php foreach ($editorial['chapters'] as $seconds => $label): ?>
+          <?php foreach ($chapters as $seconds => $label): ?>
           <li><a href="<?= htmlspecialchars('https://www.youtube.com/watch?v=' . $single['youtube_id'] . '&t=' . $seconds . 's') ?>"><time datetime="PT<?= $seconds ?>S"><?= sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60) ?></time> <?= htmlspecialchars($label) ?></a></li>
           <?php endforeach; ?>
         </ul>
@@ -2140,7 +2155,7 @@ if ($ld_graph) {
 
       <?php foreach ($guides as $guide_slug => $guide_config): ?>
       <?php if (isset($guide_config['episodes'][$single['guid']])): ?>
-        <p class="episode-guide-links"><a href="<?= '/guide/' . htmlspecialchars($guide_slug) ?>">Lytteguide · <?= htmlspecialchars($guide_config['title']) ?></a></p>
+        <p class="episode-guide-links"><a href="<?= '/guide/' . htmlspecialchars($guide_slug) ?>"><?= htmlspecialchars($guide_config['title']) ?> · Guides til købmænd</a></p>
       <?php endif; ?>
       <?php endforeach; ?>
 

@@ -483,32 +483,103 @@ img { max-width: 100%; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 
+.guides-section {
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(20px, 4vw, 42px);
+}
 .guide-grid {
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
 }
-.guide-card, .guide-episodes > li {
+.guide-card {
   background: var(--white);
   border: 1px solid var(--line);
+  border-top: 4px solid var(--orange-dark);
   border-radius: 16px;
-  padding: clamp(16px, 3vw, 25px);
-}
-.guide-card { color: var(--ink); text-decoration: none; }
-.guide-card:hover, .guide-card:focus-visible { border-color: var(--orange-dark); }
-.guide-card h3, .guide-episodes h2 { font-size: 1.24rem; margin: 0 0 6px; }
-.guide-card p, .guide-episodes p { color: var(--ink-soft); margin: 0; }
-.guide-description { color: var(--ink-soft); font-size: 1.15rem; max-width: 60ch; }
-.guide-episodes { display: grid; gap: 12px; list-style: none; margin: 18px 0 0; padding: 0; }
-.guide-episode-link {
   color: var(--ink);
-  display: inline-grid;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 3vw, 24px);
+  text-decoration: none;
+}
+.guide-card:hover, .guide-card:focus-visible { border-color: var(--orange-dark); }
+.guide-card h3 { font-size: clamp(1.3rem, 3vw, 1.65rem); line-height: 1.2; margin: 0 0 8px; }
+.guide-card p, .guide-episodes p { color: var(--ink-soft); margin: 0; }
+.guide-card-footer {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.guide-card p { margin-bottom: 16px; }
+.guide-card-footer > span { color: var(--muted); font-size: .88rem; }
+.guide-card-footer strong, .guide-episode-action { color: var(--orange-dark); }
+.guide-hero {
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin: 24px 0 26px;
+  padding: clamp(18px, 4vw, 38px);
+}
+.guide-hero .crumbs { margin-top: 0; }
+.guide-description { color: var(--ink-soft); font-size: 1.1rem; max-width: 60ch; margin-bottom: 0; }
+.guide-episodes { list-style: none; margin: 0; padding: 0; }
+.guide-episodes > li {
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: clamp(12px, 3vw, 24px);
+  grid-template-columns: minmax(0, 1fr) minmax(250px, .75fr);
+  align-items: start;
+  padding: 19px 0;
+}
+.guide-episodes h2 { font-size: clamp(1.08rem, 2.4vw, 1.3rem); line-height: 1.32; margin: 0 0 5px; }
+.guide-episode-link {
+  align-items: start;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--ink);
+  display: flex;
+  gap: 11px;
+  font-size: .9rem;
   font-weight: 750;
-  margin-top: 12px;
-  text-underline-offset: .18em;
+  padding: 9px;
+  text-decoration: none;
+}
+.guide-episode-link:hover, .guide-episode-link:focus-visible { border-color: var(--orange-dark); }
+.guide-episode-link img { aspect-ratio: 16/9; border-radius: 6px; height: auto; object-fit: cover; width: clamp(70px, 10vw, 105px); }
+.guide-episode-copy { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.guide-episode-action { font-size: .8rem; }
+@media (max-width: 650px) {
+  .guide-episodes > li { grid-template-columns: minmax(0, 1fr); }
 }
 .episode-guide-links { border-top: 1px solid var(--line); margin: 24px 0; padding-top: 16px; }
 .episode-guide-links h2 { font-size: 1.2rem; margin: 0 0 8px; }
 .episode-guide-links ol, .episode-chapters { display: grid; gap: 6px; margin: 0; padding-left: 1.3rem; }
 .episode-guide-links a { color: var(--ink); text-underline-offset: .18em; }
 .episode-chapters time { font-variant-numeric: tabular-nums; margin-right: .4em; }
+.episode-chapters {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  list-style: none;
+  padding-left: 0;
+}
+.episode-chapters a {
+  align-items: baseline;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  display: flex;
+  gap: 8px;
+  height: 100%;
+  padding: 8px 10px;
+  text-decoration: none;
+}
+.episode-chapters a:hover, .episode-chapters a:focus-visible { border-color: var(--orange-dark); }
+.episode-chapters time { color: var(--orange-dark); font-size: .86rem; font-weight: 850; }

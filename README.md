@@ -31,7 +31,7 @@ podcastens RSS-feed, caches og renderes til HTML.
 |-----|----------|
 | `/` | Forside med alle episoder |
 | `/episode/{slug}` | Enkelt episode |
-| `/guide/{slug}` | Lytteguide med spørgsmål og udvalgte episoder |
+| `/guide/{slug}` | Guide til købmænd med spørgsmål og udvalgte episoder |
 | `/vaert/anders-eiler` | Værts- og forfatterprofil for Anders Eiler |
 | `/vaert/bo-moeller` | Værts- og forfatterprofil for Bo Møller |
 | `/e/{nummer}` | Kort del-link → 301 til `/episode/{slug}` |
@@ -46,10 +46,13 @@ en episodetitel senere ændres i RSS-feedet, bliver tidligere slugs med samme
 episodenummer 301-redirectet til den aktuelle canonical URL. URL'er med en
 afsluttende slash redirectes også til formen uden slash.
 
-Lytteguiderne i `data/listening-guides.php` henviser til episoder med deres
+Guiderne i `data/listening-guides.php` henviser til episoder med deres
 RSS-GUID. Sitet bygger links til de aktuelle kanoniske episode-URL’er. Titler,
 indledninger og kapitler til udvalgte episoder ligger i `data/episode-editorial.php`,
 og flerdelte serier er listet i `data/episode-series.php`.
+
+Episodesider bruger kapitler fra `data/youtube-chapters.json`, som er knyttet
+til YouTube-videoens id. Kapitler i `data/episode-editorial.php` har forrang.
 
 ### SEO & GEO
 

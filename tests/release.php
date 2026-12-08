@@ -203,9 +203,13 @@ foreach ($guide_paths as $guide_path) {
     }
 }
 check(strpos($home['body'], 'href="/guide/saelg-en-virksomhed"') !== false, 'Forsiden linker ikke til lytteguiden om salg');
+check(strpos($home['body'], '<h2 id="guides-title">Guides til købmænd</h2>') !== false, 'Guides til købmænd har forkert overskrift');
 $clerk = request_path('/episode/20-fra-ingenting-150-mand');
 check(strpos($clerk['body'], '<title>Hans-Kristian Bjerregaard om at bygge Clerk (del 1 af 3)') !== false, 'Clerk del 1 mangler den særskilte sidetitel');
 check(strpos($clerk['body'], 'href="/episode/22-fra-ingenting-150-mand"') !== false, 'Clerk del 1 linker ikke til del 3');
+check(strpos($clerk['body'], 'id="chapters-title"') !== false, 'Clerk del 1 mangler de importerede YouTube-kapitler');
+$dhh = request_path('/episode/53-david-heinemeier-hansson-saas-som-vi');
+check(strpos($dhh['body'], 'watch?v=lv8iqirB28w&amp;t=494s') !== false, 'Det redaktionelle Basecamp-kapitel mangler');
 
 $rendered_og_titles = [];
 $rendered_og_images = [];
