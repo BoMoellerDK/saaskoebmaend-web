@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>SaaS Købmænd</title>
+    <item>
+      <title>Hvem tjekker AI-koden?</title>
+      <description><![CDATA[<p>Anders har løst 12-15 udviklingsopgaver på én formiddag med AI. Det er jo fuldstændig vanvittigt. Men der er lige ét lille problem: Hvem har egentlig gennemgået al den kode? 😅I dagens episode af SaaS Købmænd snakker vi om, hvor ekstremt hurtigt softwareudvikling går lige nu, og hvorfor automatiske tests, sikkerhed og kodegennemgang måske er vigtigere end nogensinde før.Vi kommer blandt andet omkring Anders&#39; tusindvis af automatiske tests i Herodesk, Bos arbejde med Laravel og Alunta, AI-agenter, Rust og en omfattende sikkerhedsgennemgang af Herodesk.Og så starter vi selvfølgelig et helt andet sted, nemlig hos Warren Buffett. Verdens måske mest tålmodige investor, der har brugt et helt liv på at bevise, at det lange spil faktisk virker.Det bliver nørdet, lidt filosofisk og som sædvanlig en smule rodet. God fornøjelse! 🙏</p>]]></description>
+      <guid isPermaLink="false">c835f9ed-bb96-4237-89ee-d6df3b249e61</guid>
+      <pubDate>Mon, 14 Dec 2026 06:00:00 GMT</pubDate>
+      <enclosure url="https://example.com/episode-92.mp3" length="123456" type="audio/mpeg"/>
+      <itunes:episode>92</itunes:episode>
+      <itunes:duration>00:31:32</itunes:duration>
+    </item>
+  </channel>
+</rss>

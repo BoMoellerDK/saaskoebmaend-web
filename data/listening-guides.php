@@ -347,6 +347,10 @@ return [
             'kode-og-infrastruktur' => [
                 'title' => 'Softwareudvikling og infrastruktur',
                 'episodes' => [
+                    'c835f9ed-bb96-4237-89ee-d6df3b249e61' => [
+                        'question' => 'Hvordan holder man kvaliteten, når AI skriver mere kode?',
+                        'recommendation' => 'Bo og Anders bruger eksempler fra Alunta og Herodesk til at tale om kodegennemgang, automatiske tests og sikkerhed.',
+                    ],
                     'f8cabdac-e53a-4bd1-8b29-c92016073f6e' => [
                         'question' => 'Hvad betyder professionel udvikling med AI?',
                         'recommendation' => 'Kasper Junge og værterne taler om, hvordan AI passer ind i den faglige udviklingsproces, og hvad udviklerne selv skal holde styr på.',

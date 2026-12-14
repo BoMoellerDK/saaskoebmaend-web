@@ -50,9 +50,13 @@ Guiderne i `data/listening-guides.php` henviser til episoder med deres
 RSS-GUID. Sitet bygger links til de aktuelle kanoniske episode-URL’er. Titler,
 indledninger og kapitler til udvalgte episoder ligger i `data/episode-editorial.php`,
 og flerdelte serier er listet i `data/episode-series.php`.
+Feltet `content` kan rette en beskrivelse med ødelagte afsnit i RSS.
 
 Episodesider bruger kapitler fra `data/youtube-chapters.json`, som er knyttet
 til YouTube-videoens id. Kapitler i `data/episode-editorial.php` har forrang.
+Episodesider uden gemte kapitler viser automatisk gyldige tidskoder fra den
+matchede YouTube-videos beskrivelse. En tom redaktionel kapitelliste slår
+den automatiske visning fra for det pågældende afsnit.
 
 ### SEO & GEO
 
@@ -81,6 +85,7 @@ til YouTube-videoens id. Kapitler i `data/episode-editorial.php` har forrang.
   afsnittet på YouTube, Spotify og Apple Podcasts. De kendte platform-id'er
   ligger i `data/podcast-platform-episodes.json` og matches med RSS-GUID.
   For nye episoder bruges Spotifys episodelink fra RSS og et cachet Apple-opslag.
+  Apple-knappen åbner podcasten, indtil episoden har et kendt Apple-id.
 - **Forsidens topliste** matcher kanalens offentlige popularitetsliste med
   podcastafsnittene via YouTube-video-id og viser de fire med flest samlede
   visninger. Tallene caches i seks timer. Ved fejl bruges den seneste cache
@@ -132,6 +137,9 @@ billede kan fortsat vælges med `$episode_image_overrides` øverst i `index.php`
 (`episodenummer => billed-URL`).
 
 ## Episodenoter
+
+Nye episodesider viser automatisk et kort uddrag fra RSS-beskrivelsen under
+**Kort fortalt**. Redigerede noter har forrang.
 
 `data/episode-notes.json` indeholder redigerede noter, knyttet til feedets
 GUID. `lead` er resuméet, `moments` vælger kapitler efter startsekund, og

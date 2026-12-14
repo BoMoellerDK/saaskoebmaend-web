@@ -901,6 +901,16 @@
       "views": 0,
       "match": "verified-seed",
       "duration_seconds": 2512
+    },
+    "92": {
+      "id": "enWhf8x-xHE",
+      "title": "Hvem tjekker AI-koden?",
+      "thumbnail": "https://i.ytimg.com/vi/enWhf8x-xHE/maxresdefault.jpg",
+      "date_iso": "2026-12-14",
+      "published_iso": "2026-12-14T06:00:17+00:00",
+      "views": 0,
+      "match": "verified-seed",
+      "duration_seconds": 1893
     }
   }
 }

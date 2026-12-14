@@ -1,6 +1,23 @@
 <?php
 
 return [
+    'c835f9ed-bb96-4237-89ee-d6df3b249e61' => [
+        // RSS samlede de fem afsnit i ét. Afsnittene følger videoens beskrivelse.
+        'content' => <<<'HTML'
+<p>Anders har løst 12-15 udviklingsopgaver på én formiddag med AI. Det er jo fuldstændig vanvittigt. Men der er lige ét lille problem: Hvem har egentlig gennemgået al den kode? 😅</p>
+<p>I dagens episode af SaaS Købmænd snakker vi om, hvor ekstremt hurtigt softwareudvikling går lige nu, og hvorfor automatiske tests, sikkerhed og kodegennemgang måske er vigtigere end nogensinde før.</p>
+<p>Vi kommer blandt andet omkring Anders' tusindvis af automatiske tests i Herodesk, Bos arbejde med Laravel og Alunta, AI-agenter, Rust og en omfattende sikkerhedsgennemgang af Herodesk.</p>
+<p>Og så starter vi selvfølgelig et helt andet sted, nemlig hos Warren Buffett. Verdens måske mest tålmodige investor, der har brugt et helt liv på at bevise, at det lange spil faktisk virker.</p>
+<p>Det bliver nørdet, lidt filosofisk og som sædvanlig en smule rodet. God fornøjelse! 🙏</p>
+HTML
+    ],
+    // Disse episoder bruger emner i tekstform efter redaktionel gennemgang.
+    'https://api.spreaker.com/episode/65806890' => ['chapters' => []],
+    'https://api.spreaker.com/episode/66180514' => ['chapters' => []],
+    'https://api.spreaker.com/episode/67505747' => ['chapters' => []],
+    'https://api.spreaker.com/episode/67505842' => ['chapters' => []],
+    'https://api.spreaker.com/episode/67505841' => ['chapters' => []],
+    '061fa050-3346-45ef-86cd-87023b4f4944' => ['chapters' => []],
     'https://api.spreaker.com/episode/65703964' => [
         'title' => 'Den første ansættelse i en SaaS-virksomhed',
         'description' => 'Anders fortæller om sin første ansættelse af en udvikler i Herodesk. Bo deler en anden tilgang til valg af kandidater og ansættelsesproces.',
@@ -8,6 +25,7 @@ return [
     'https://api.spreaker.com/episode/66180515' => [
         'title' => 'Sådan kommer du i gang med at bygge en SaaS-virksomhed',
         'description' => 'Bo Møller og Anders Eiler sammenligner deres veje til at starte en softwarevirksomhed med eksempler fra resOS og Herodesk.',
+        'chapters' => [],
     ],
     'https://api.spreaker.com/episode/66393918' => [
         'title' => 'Kasper Junge fra Dinero om AI til kode og kundeservice',
@@ -51,6 +69,7 @@ return [
     'https://api.spreaker.com/episode/67297967' => [
         'title' => 'Hans-Kristian Bjerregaard om at bygge Clerk (del 1 af 3)',
         'description' => 'Hans-Kristian Bjerregaard fortæller, hvordan Clerk voksede fra idé til en virksomhed med 150 medarbejdere. Første afsnit i serien om Clerk.',
+        'chapters' => [],
     ],
     'https://api.spreaker.com/episode/67300294' => [
         'title' => 'Clerk efter direktørskiftet med Hans-Kristian Bjerregaard (del 2 af 3)',

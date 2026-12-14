@@ -1,5 +1,7 @@
 <?php
 
+require_once dirname(__DIR__) . '/lib/youtube-chapters.php';
+
 function draft_video_from_episode_page($html, $number, $audio_url) {
     if ($audio_url === '' || !preg_match('#<script type="application/ld\+json">\s*(.*?)</script>#s', $html, $match)) {
         return null;
@@ -19,28 +21,6 @@ function draft_video_from_episode_page($html, $number, $audio_url) {
         return null;
     }
     return $match[1];
-}
-
-function draft_chapters_from_video_description($html) {
-    // Læs kun tidskoder i den udgivne videobeskrivelse.
-    if (!preg_match('~"shortDescription"\s*:\s*("(?:[^"\\\\]|\\\\.)*")~s', $html, $description)
-        || !preg_match('/"lengthSeconds"\s*:\s*"(\d+)"/', $html, $duration)) {
-        return [];
-    }
-    $duration_seconds = (int)$duration[1];
-    $chapters = [];
-    $previous = -10;
-    foreach (preg_split('/\R/u', json_decode($description[1]) ?? '') as $line) {
-        if (!preg_match('/^\s*[\[(]?(\d{1,2}:[0-5]\d(?::[0-5]\d)?)[\])]?\s*[-–—:·]?\s*(\S.*?)\s*$/u', $line, $match)) continue;
-        $seconds = 0;
-        foreach (explode(':', $match[1]) as $part) $seconds = $seconds * 60 + (int)$part;
-        if ($seconds - $previous < 10 || $seconds >= $duration_seconds) return [];
-        $chapters[$seconds] = $match[2];
-        $previous = $seconds;
-    }
-    return count($chapters) >= 3 && isset($chapters[0]) && $previous >= min(90, $duration_seconds / 2)
-        ? $chapters
-        : [];
 }
 
 // Samler offentlige kilder til redigering. Skriver udkast til stdout.
@@ -100,8 +80,8 @@ foreach ($items as $index => $item) {
     }
     $chapter_source = $editorial[$guid]['chapters'] ?? ($chapters_by_video[$video] ?? []);
     $youtube_url = $video ? "https://www.youtube.com/watch?v=$video" : null;
-    if (!$chapter_source && $youtube_url && $site) {
-        $chapter_source = draft_chapters_from_video_description((string)@file_get_contents($youtube_url, false, $context));
+    if (!$chapter_source && !isset($editorial[$guid]['chapters']) && $youtube_url && $site) {
+        $chapter_source = youtube_chapters_from_watch_page((string)@file_get_contents($youtube_url, false, $context), $video) ?? [];
     }
     $guide_matches = [];
     foreach ($guides as $slug => $guide) {
