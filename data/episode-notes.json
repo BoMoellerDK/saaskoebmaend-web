@@ -940,6 +940,17 @@
       "1761": "Hvad man giver afkald på, når man jagter vækst"
     }
   },
+  "c835f9ed-bb96-4237-89ee-d6df3b249e61": {
+    "updated": "2026-12-14",
+    "lead": "Anders når 12–15 udviklingsopgaver på én formiddag med AI. Det rejser spørgsmålet om, hvem der gennemgår koden. Han og Bo bruger Herodesk og Alunta til at fortælle, hvordan automatiske tests, kodegennemgang og sikkerhedstjek gør det muligt at følge med.",
+    "guide": "ai-i-saas",
+    "next": "Find flere afsnit om AI i SaaS",
+    "moments": {
+      "641": "Hvem gennemgår den kode, AI skriver?",
+      "1119": "Hvordan holder man tusindvis af tests hurtige?",
+      "1591": "Hvad fandt Herodesks sikkerhedsgennemgang?"
+    }
+  },
   "44843dfe-b2bc-45d4-86f8-9452514d24bb": {
     "updated": "2026-12-08",
     "lead": "Karsten Madsen fortæller, hvorfor Morningscore begyndte at sælge hjælp til at gennemføre SEO-arbejdet. Hør, hvordan teamet indrettede den nye service, hvad software stadig gør for kunderne, og hvordan skiftet kan påvirke likviditeten.",

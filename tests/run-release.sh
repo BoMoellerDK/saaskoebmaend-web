@@ -16,6 +16,7 @@ fallback_server_log="$test_temp_dir/saaskoebmaend-php-server-fallback.log"
 fallback_rss_snapshot_file="$test_temp_dir/saaskoebmaend-rss-snapshot-fallback.xml"
 fixture_root="$PWD/tests/fixtures"
 export SAASKOBMAEND_YOUTUBE_THUMBNAIL_PROBE_URL="file://$fixture_root/youtube-thumbnails/"
+export SAASKOBMAEND_YOUTUBE_WATCH_URL_PREFIX="file://$fixture_root/synthetic-youtube-watch-"
 export SAASKOBMAEND_APPLE_LOOKUP_URL="file://$fixture_root/synthetic-apple-lookup.json"
 server_pids=()
 
@@ -70,7 +71,7 @@ wait_for_server 'http://127.0.0.1:8878/' "$synthetic_server_log"
 
 SAASKOBMAEND_TEST_BASE_URL='http://127.0.0.1:8878' \
 SAASKOBMAEND_YOUTUBE_RUNTIME_FILE="$synthetic_runtime_file" \
-SAASKOBMAEND_PREVIOUS_CLIP_ID='WatchClip92' \
+SAASKOBMAEND_PREVIOUS_CLIP_ID='WatchClip99' \
 php tests/synthetic-youtube.php
 
 SAASKOBMAEND_RSS_URL="file://$fixture_root/synthetic-rss.xml" \
@@ -79,6 +80,7 @@ SAASKOBMAEND_YOUTUBE_FEED_URL='file:///dev/null' \
 SAASKOBMAEND_YOUTUBE_PAGE_URL="file://$fixture_root/synthetic-youtube-page.html" \
 SAASKOBMAEND_YOUTUBE_RUNTIME_FILE="$fallback_runtime_file" \
 SAASKOBMAEND_CACHE_NAMESPACE="fallback-test-$$" \
+SAASKOBMAEND_APPLE_LOOKUP_URL='file:///dev/null' \
 php -S 127.0.0.1:8879 -t public_html tests/router.php >"$fallback_server_log" 2>&1 &
 fallback_server_pid=$!
 server_pids+=("$fallback_server_pid")

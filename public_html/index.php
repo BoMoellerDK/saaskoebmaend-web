@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__) . '/lib/youtube-chapters.php';
+
 // Konfiguration
 $rss_url_default = 'https://anchor.fm/s/10eb99934/podcast/rss';
 $rss_url   = getenv('SAASKOBMAEND_RSS_URL') ?: $rss_url_default;
@@ -380,6 +382,16 @@ function render_episode_description($html) {
 function read_episode_notes() {
     return json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/episode-notes.json'), true) ?? [];
 }
+function episode_rss_lead($content) {
+    foreach (preg_split('~</(?:p|div)>|\R\h*\R~i', $content) as $block) {
+        $text = teaser($block, null);
+        if ($text === '') continue;
+        if (mb_strlen($text, 'UTF-8') <= 320) return $text;
+        $excerpt = mb_substr($text, 0, 320, 'UTF-8');
+        return preg_replace('/\s+\S*$/u', '', $excerpt) . '…';
+    }
+    return '';
+}
 // Fjern tomme felter (null, '', []) rekursivt fra et JSON-LD-træ
 function ld_clean($v) {
     if (!is_array($v)) return $v;
@@ -432,9 +444,9 @@ function apple_episode_id($guid) {
 function episode_platform_links($episode) {
     $catalog = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/podcast-platform-episodes.json'), true);
     $saved = $catalog[$episode['guid']] ?? [];
-    $platform_links = [];
     $apple_id = $saved['apple'] ?? apple_episode_id($episode['guid']);
-    if ($apple_id) $platform_links['Apple Podcasts'] = 'https://podcasts.apple.com/dk/podcast/id1810152143?i=' . $apple_id;
+    $apple_url = 'https://podcasts.apple.com/dk/podcast/id1810152143';
+    $platform_links = ['Apple Podcasts' => $apple_id ? $apple_url . '?i=' . $apple_id : $apple_url];
     if (!empty($saved['spotify'])) {
         $platform_links['Spotify'] = 'https://open.spotify.com/episode/' . $saved['spotify'];
     } elseif (preg_match('#^https://(?:podcasters\.spotify\.com/pod/show|creators\.spotify\.com/pod/profile)/saas-koebmaend/episodes/[^/]+$#D', $episode['rss_link'])) {
@@ -753,11 +765,13 @@ function fetch_youtube_page_html_cached($page_url, $ttl = 900) {
     if (!$page_url) return false;
     $cache_namespace = (string)getenv('SAASKOBMAEND_CACHE_NAMESPACE');
     $cache_file = sys_get_temp_dir() . '/saaskobmaend_youtube_page_' . md5($page_url . '|' . $cache_namespace) . '.html';
-    [$html] = fetch_youtube_resource_cached($page_url, $cache_file, $ttl, 'youtube_videos_from_page_html');
+    [$html] = fetch_youtube_resource_cached($page_url, $cache_file, $ttl, function ($html) {
+        return youtube_videos_from_page_html($html) ? $html : false;
+    });
     return $html;
 }
 
-function fetch_youtube_resource_cached($url, $cache_file, $ttl, $validate) {
+function fetch_youtube_resource_cached($url, $cache_file, $ttl, $prepare, $timeout = 8) {
     $previous = @file_get_contents($cache_file);
     if ($previous !== false && time() - (int)@filemtime($cache_file) < $ttl) return [$previous, true];
 
@@ -781,21 +795,33 @@ function fetch_youtube_resource_cached($url, $cache_file, $ttl, $validate) {
         fflush($lock);
         $ctx = stream_context_create([
             'http' => [
-                'timeout' => 8,
+                'timeout' => $timeout,
                 'user_agent' => 'saaskobmaend-web/1.0',
                 'header' => "Accept-Language: en-US,en;q=0.9\r\n",
             ],
-            'https' => ['timeout' => 8],
+            'https' => ['timeout' => $timeout],
         ]);
         $fresh = @file_get_contents($url, false, $ctx);
-        if ($fresh !== false && $validate($fresh)) {
-            save_atomic_file($cache_file, $fresh);
-            return [$fresh, true];
+        $prepared = $fresh === false ? false : $prepare($fresh);
+        if ($prepared !== false) {
+            save_atomic_file($cache_file, $prepared);
+            return [$prepared, true];
         }
     } finally {
         fclose($lock);
     }
     return [$previous, false];
+}
+
+function fetch_youtube_chapters($video_id) {
+    $watch_url = (getenv('SAASKOBMAEND_YOUTUBE_WATCH_URL_PREFIX') ?: 'https://www.youtube.com/watch?v=') . rawurlencode($video_id);
+    $cache_key = md5($watch_url . '|' . getenv('SAASKOBMAEND_CACHE_NAMESPACE'));
+    $cache_file = sys_get_temp_dir() . '/saaskobmaend_youtube_chapters_' . $cache_key . '.json';
+    [$json] = fetch_youtube_resource_cached($watch_url, $cache_file, 900, function ($html) use ($video_id) {
+        $chapters = youtube_chapters_from_watch_page($html, $video_id);
+        return $chapters === null ? false : json_encode($chapters, JSON_UNESCAPED_UNICODE);
+    }, 3);
+    return $json === false ? [] : (json_decode($json, true) ?? []);
 }
 
 function fetch_youtube_popular_views($page_url, $ttl = 21600) {
@@ -893,7 +919,7 @@ function fetch_youtube_cached($feed_url, $ttl, $episode_catalog, $page_url, $nee
 
     [$xml, $feed_fresh] = fetch_youtube_resource_cached($feed_url, $cache_file, $ttl, function ($content) {
         $feed = @simplexml_load_string($content);
-        return $feed !== false && $feed->getName() === 'feed';
+        return $feed !== false && $feed->getName() === 'feed' ? $content : false;
     });
     $feed = $xml !== false ? @simplexml_load_string($xml) : false;
     if ($feed) {
@@ -1069,9 +1095,11 @@ $reserved_youtube_ids = [];
 foreach ($youtube_episode_catalog as $catalog_video) $reserved_youtube_ids[$catalog_video['id']] = true;
 
 // ===== Byg episodes =====
+$editorial_by_guid = require dirname(__DIR__) . '/data/episode-editorial.php';
 $episodes = [];
 $slug_to_index = [];
 foreach ($rss_items as $idx => $item) {
+    $guid = (string)$item->guid;
     $title = (string)$item->title;
     $pub_ts = strtotime((string)$item->pubDate);
     $date_iso = $pub_ts ? date('Y-m-d', $pub_ts) : '';
@@ -1172,7 +1200,7 @@ foreach ($rss_items as $idx => $item) {
         $reserved_youtube_ids[$youtube['id']] = true;
     }
 
-    $episode_content = $content_encoded ?: $desc_raw;
+    $episode_content = $editorial_by_guid[$guid]['content'] ?? ($content_encoded ?: $desc_raw);
 
     $short_title = short_title_for_slug($title);
     $base_slug = $ep_no ? ($ep_no . '-' . $short_title) : $short_title;
@@ -1189,7 +1217,7 @@ foreach ($rss_items as $idx => $item) {
         'date_iso_full' => $date_iso_full,
         'content'     => $episode_content,
         'audio_url'   => $audio_url,
-        'guid'        => (string)$item->guid,
+        'guid'        => $guid,
         'rss_link'    => (string)$item->link,
         'ep_no'       => $ep_no,
         'duration_s'  => $duration_seconds,
@@ -1466,17 +1494,20 @@ if ($is_single) {
     $i = $slug_to_index[$requested_slug];
     $single = $episodes[$i];
 
-    $editorial_by_guid = require dirname(__DIR__) . '/data/episode-editorial.php';
     $editorial = $editorial_by_guid[$single['guid']] ?? [];
-    if ($single['youtube_id']) {
-        $chapters = $editorial['chapters'] ?? [];
-        if (!$chapters) {
-            $youtube_chapters = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/youtube-chapters.json'), true);
-            $chapters = $youtube_chapters[$single['youtube_id']] ?? [];
-        }
-    }
     $notes_by_guid = read_episode_notes();
     $episode_notes = $notes_by_guid[$single['guid']] ?? [];
+    if ($single['youtube_id']) {
+        if (isset($editorial['chapters'])) {
+            $chapters = $editorial['chapters'];
+        } else {
+            $youtube_chapters = json_decode((string)@file_get_contents(dirname(__DIR__) . '/data/youtube-chapters.json'), true);
+            $chapters = $youtube_chapters[$single['youtube_id']] ?? fetch_youtube_chapters($single['youtube_id']);
+        }
+    }
+    if (empty($episode_notes['lead'])) {
+        $episode_notes['lead'] = $editorial['description'] ?? episode_rss_lead($single['content']);
+    }
     $note_moments = array_intersect_key($episode_notes['moments'] ?? [], $chapters);
     $note_topics = $episode_notes['topics'] ?? array_values($episode_notes['moments'] ?? []);
     $note_guide = $guides[$episode_notes['guide'] ?? ''] ?? null;
@@ -2147,9 +2178,9 @@ if ($ld_graph) {
         <span class="single-audio-label">Lyt som podcast</span>
         <?php if (!empty($single['audio_url'])): ?><audio controls preload="none"><source src="<?= htmlspecialchars($single['audio_url']) ?>" type="audio/mpeg">Din browser understøtter ikke afspilning.</audio><?php endif; ?>
         <?php $episode_platforms = episode_platform_links($single); ?>
-        <?php if ($episode_platforms): ?><nav class="platform-links" aria-label="Find episoden på andre platforme">
+        <nav class="platform-links" aria-label="Lyt på andre platforme">
           <?php foreach ($episode_platforms as $name => $url): ?><a class="pill" href="<?= htmlspecialchars($url) ?>" target="_blank" rel="noopener"><?= htmlspecialchars($name) ?></a><?php endforeach; ?>
-        </nav><?php endif; ?>
+        </nav>
       </div>
 
       <?php $share_link = rtrim($short_url, '/') . '/e/' . (int)$single['ep_no']; ?>
@@ -2195,7 +2226,6 @@ if ($ld_graph) {
         <div>
           <div class="content-label">Om episoden</div>
           <div class="content">
-            <?php if (empty($episode_notes['lead']) && !empty($editorial['description'])): ?><p><strong><?= htmlspecialchars($editorial['description']) ?></strong></p><?php endif; ?>
             <?= render_episode_description($single['content']) ?>
           </div>
         </div>
